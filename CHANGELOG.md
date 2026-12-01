@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Positional tuple projections render inside quantifiers and set
+  comprehensions.** Tight projections such as `p.1` stay in the predicate.
+  A spaced dot can still introduce a numeric body. ([#114](https://github.com/jmf-pobox/txt2tex/issues/114))
 - **`examples/Makefile` builds every example directory and stops on the first
   failure.** Directories 11, 12, 13, 16, 17 and user_guide were missing from the
   per-directory targets, later files in a directory ran from the wrong working
