@@ -1,7 +1,7 @@
 # Bug Fixtures
 
 Minimal `.txt` inputs for defects that were fixed, for behaviour with a documented
-workaround, and for edge cases worth keeping. There are 32 fixtures.
+workaround, and for edge cases worth keeping. There are 33 fixtures.
 
 Open bugs are tracked in [GitHub Issues](https://github.com/jmf-pobox/txt2tex/issues).
 A fixture is added when a bug is filed or fixed.
@@ -12,7 +12,7 @@ A fixture is added when a bug is filed or fixed.
 |----------|-------|---------|
 | Limitation | 3 | Expected behavior with a documented workaround |
 | Error-expected | 1 | Exits non-zero by design |
-| Regression | 21 | Fixed defects; each fixture must keep generating |
+| Regression | 22 | Fixed defects; each fixture must keep generating |
 | Feature | 7 | Edge cases of working features |
 
 ### Limitations
@@ -38,6 +38,7 @@ A fixture is added when a bug is filed or fixed.
 | `bug7_text_block_math_heuristic.txt` | TEXT prose: `^`, colons, operator keywords and backslashes stay literal; only `$...$` is math |
 | `bug7f_text_colon_auto_math.txt` | Bare colons in TEXT prose are punctuation |
 | `bug8_multiline_abbrev_fuzz.txt` | Multi-line set comprehensions in Z paragraphs use `\\` breaks, not `\begin{array}`. Test: `tests/test_10_schemas/test_zed_blocks.py` |
+| `bug114_numeric_projection.txt` | [#114](https://github.com/jmf-pobox/txt2tex/issues/114) preserves `p.1` and `p.2` in quantifier predicates. Use `--zed` for this fixture because fuzz requires named fields. Covered by `tests/test_bullet_vs_projection.py`. |
 | `regression_in_operator_basic.txt` | Basic `y elem T` |
 | `regression_in_operator_simple.txt` | Simple membership |
 | `regression_in_operator_with_comparison.txt` | `elem` with bullet separator |
@@ -79,7 +80,8 @@ done
 ```
 
 The three limitation fixtures and `bug7e_text_dollar_backslash.txt` may print
-`NON-ZERO`. That is expected.
+`NON-ZERO`. With fuzz installed, `bug114_numeric_projection.txt` also
+prints `NON-ZERO`. Run this fixture with `--zed` to check the generated LaTeX.
 
 ## References
 

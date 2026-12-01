@@ -14,7 +14,6 @@ features are recorded in [CHANGELOG.md](../../CHANGELOG.md).
 | `LET` construct for local definitions | [#116](https://github.com/jmf-pobox/txt2tex/issues/116) |
 | User-defined operator templates (`_op_`, `op _`) | [#118](https://github.com/jmf-pobox/txt2tex/issues/118) |
 | `NOFUZZ:` on `gendef` boxes (`gendefnofuzz`) | [#100](https://github.com/jmf-pobox/txt2tex/issues/100) |
-| Positional tuple projection `p.1` inside a quantifier body renders as a bullet (bug) | [#114](https://github.com/jmf-pobox/txt2tex/issues/114) |
 | Multi-declaration `lambda` without a `\|` constraint is rejected | [#115](https://github.com/jmf-pobox/txt2tex/issues/115) |
 | Reflexive and symmetric closure (`rcl`, `scl`) | [#117](https://github.com/jmf-pobox/txt2tex/issues/117) |
 | Unspaced `>` inside `sigma[...]` is rejected | [#121](https://github.com/jmf-pobox/txt2tex/issues/121) |
@@ -112,9 +111,7 @@ syntax cannot express that in txt2tex today.
 ## Known Limitations
 
 1. **Superscript `^`**: Only for relation iteration (`R^n`), not arithmetic (`x^2`). Write `x * x` for squaring. If you need the literal `n^2` form to appear (for example in teaching material), mark the containing `axdef`/`schema`/`zed`-paragraph box with `NOFUZZ:` — see [USER_GUIDE.md § NOFUZZ](USER_GUIDE.md#nofuzz--marking-content-fuzz-cant-check). `NOFUZZ:` renders the box normally (fuzz just skips checking it) and is enforced by a reject-if-clean lint, so it can't be used to hide an actual type error. `gendef` boxes are not yet supported by `NOFUZZ:` ([#100](https://github.com/jmf-pobox/txt2tex/issues/100)); no LaTeX environment exists for them yet.
-2. **Tuple projection**: Use named fields (`x.field`). Two separate problems affect positional projection (`.1`, `.2`):
-    - **fuzz limitation.** txt2tex parses and emits `p.2`, but fuzz rejects numeric projection because its grammar requires a name after the dot. For `q = p.2` in an `axdef`, `uv run txt2tex --tex-only` reports `Syntax error at symbol "2"`. See [FUZZ_VS_STD_LATEX.md](FUZZ_VS_STD_LATEX.md). Use a schema with named fields, or mark the box `NOFUZZ:`.
-    - **parser bug.** Inside a quantifier body the first `p.1` is read as the bullet separator and renders as `p @ 1`. Tracking: [#114](https://github.com/jmf-pobox/txt2tex/issues/114).
+2. txt2tex parses and emits numeric **tuple projections** such as `p.2`. The fuzz grammar requires a name after the dot, so it reports `Syntax error at symbol "2"`. Use a schema with named fields or mark the box `NOFUZZ:`. See [FUZZ_VS_STD_LATEX.md](FUZZ_VS_STD_LATEX.md).
 3. **fuzz parallel-binding in set comprehensions**: fuzz requires sequential binding of schema text (Z RM §3.5 allows parallel; fuzz tightens this). The generator automatically works around this for `forall`/`exists`/`exists1`/`mu`/`lambda` by reordering declarations. Set comprehensions using multiple schemas with cross-references raise a clear error directing you to rewrite as a single declaration sequence.
 4. **`id` is reserved**: maps to `\id` (the identity relation operator). It cannot be used as a schema-component name, variable, or relation name. Use `tid`, `rid`, `entityId`, etc. instead. (Other Z RM names that are similarly reserved: `dom`, `ran`, `inv`, `pre` — anything in the standard Z toolkit.)
 5. **Underscore in identifiers**: txt2tex applies a heuristic when generating LaTeX (fuzz mode):
