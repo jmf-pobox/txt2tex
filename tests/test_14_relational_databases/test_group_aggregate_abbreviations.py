@@ -17,10 +17,9 @@ Three bugs exposed by this input:
 
 from __future__ import annotations
 
-import pytest
-
 from txt2tex.ast_nodes import (
     Abbreviation,
+    BinaryOp,
     Document,
     Expr,
     GroupAggregate,
@@ -125,11 +124,12 @@ class TestReservedWordAbbreviations:
 class TestGreaterThanInBrackets:
     """``>`` inside sigma[...] must lex as GREATER_THAN, not RANGLE."""
 
-    @pytest.mark.xfail(reason="Gotcha #7: unspaced > lexes as RANGLE")
     def test_sigma_greater_than_predicate(self) -> None:
         """sigma[x>1](R) must parse with > as a comparison operator."""
         expr = _expr("sigma[x>1](R)")
         assert isinstance(expr, Restrict)
+        assert isinstance(expr.predicate, BinaryOp)
+        assert expr.predicate.operator == ">"
 
     def test_sigma_greater_equal_predicate(self) -> None:
         """sigma[x>=1](R) must parse with >= as comparison."""
@@ -141,13 +141,11 @@ class TestGreaterThanInBrackets:
         expr = _expr("sigma[x > 1](R)")
         assert isinstance(expr, Restrict)
 
-    @pytest.mark.xfail(reason="Gotcha #7: unspaced > lexes as RANGLE")
     def test_lex_greater_than_inside_sigma_brackets(self) -> None:
         """The > token inside sigma[...] should be GREATER_THAN."""
         tokens = _lex("sigma[x>1](R)")
         gt_tokens = [t for t in tokens if t.value == ">"]
-        assert len(gt_tokens) == 1
-        assert gt_tokens[0].type == TokenType.GREATER_THAN
+        assert gt_tokens == [Token(TokenType.GREATER_THAN, ">", 1, 8)]
 
 
 # ===================================================================

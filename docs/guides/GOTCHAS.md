@@ -111,48 +111,9 @@ for complex relation arguments.
 
 ---
 
-## 7. Unspaced `>` or `<` inside `sigma[...]` lexes as angle bracket
+## 7. Put spaces around a less-than comparison inside `sigma[...]`
 
-Tracking: [#121](https://github.com/jmf-pobox/txt2tex/issues/121).
-
-**Symptom.** A sigma predicate with an unspaced `>` or `<` is
-rejected:
-
-```text
-sigma[groupcount>1](R)
-```
-
-```text
-Error: Unspaced '>' inside sigma[...] is parsed as an angle bracket — add spaces around the operator (e.g. sigma[x > 1] not sigma[x>1])
-
-1 | sigma[groupcount>1](R)
-  |      ^
-```
-
-The lexer disambiguates `>` and `<` based on spacing: without a
-leading space, `>` becomes RANGLE (closing angle bracket `⟩`) and
-`<` becomes LANGLE (opening angle bracket `⟨`).  The sigma
-predicate parser then sees a broken expression and stops with the
-error above.
-
-The two-character operators `>=` and `<=` are not affected — they
-always lex correctly regardless of spacing.
-
-**Triggering examples.**
-
-```text
-sigma[x>1](R)            -- FAILS: > lexes as RANGLE
-sigma[x<10](R)           -- FAILS: < lexes as LANGLE
-sigma[x > 1](R)          -- OK: spaced > lexes as GREATER_THAN
-sigma[x < 10](R)         -- OK: spaced < lexes as LESS_THAN
-sigma[x>=1](R)           -- OK: >= always lexes as GREATER_EQUAL
-sigma[x<=10](R)          -- OK: <= always lexes as LESS_EQUAL
-```
-
-**Workaround.** Always put spaces around `>` and `<` inside
-`sigma[...]`:
-
-```text
-sigma[groupcount > 1](R)
-sigma[x > 1 land y < 10](R)
-```
+Write `sigma[x < 10](R)` because the `<` in `sigma[x<10](R)` can start an
+ASCII sequence literal. The `<=` and `>=` operators work with or without
+spaces. A standalone greater-than comparison also accepts `sigma[x>1](R)`.
+See [#121](https://github.com/jmf-pobox/txt2tex/issues/121).

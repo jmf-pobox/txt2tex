@@ -282,13 +282,6 @@ class _AlgebraParser(ParserBase):  # pyright: ignore[reportUnusedClass]
                 ) from None
             raise
         if not self._match(TokenType.RBRACKET):
-            if self._match(TokenType.RANGLE):
-                raise ParserError(
-                    "Unspaced '>' inside sigma[...] is parsed as an angle "
-                    "bracket — add spaces around the operator "
-                    "(e.g. sigma[x > 1] not sigma[x>1])",
-                    bracket_tok,
-                )
             raise ParserError("Expected ']' after sigma predicate", bracket_tok)
         self._advance()  # consume ']'
         prev_relational = self._in_relational_context
