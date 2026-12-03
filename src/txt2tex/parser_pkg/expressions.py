@@ -2287,9 +2287,12 @@ class _ExpressionsParser(ParserBase):  # pyright: ignore[reportUnusedClass]
                             # Ambiguous context - don't parse as projection
                             break
 
-                    # In a quantifier/comprehension predicate, whitespace on
-                    # either side of the dot leaves it for the bullet parser.
-                    # An integer literal also cannot be the base of a projection.
+                    # ISO Z tuple selection (e.n) is absent from Spivey (1992),
+                    # which provides first/second and binding selection. Fuzz
+                    # rejects e.n. The renderer keeps it for readability in
+                    # documents without type checking. In quantifier and
+                    # comprehension predicates, a spaced dot or a dot after
+                    # an integer literal still goes to the bullet parser.
                     if self._in_comprehension_body and (
                         isinstance(base, Number)
                         or self._current().column > self.last_token_end_column

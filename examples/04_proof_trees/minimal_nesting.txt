@@ -13,8 +13,7 @@
 //   - Set comprehension within predicates
 //   - Function application: second(plays(x))
 //
-// Positional projection (plays(x)).2 inside these predicates renders
-// incorrectly today (GitHub issue #114), so this example uses second.
+// This example uses second so it can be type-checked by fuzz.
 //
 // See: docs/USER_GUIDE.md - Sections "Equality", "Predicate Logic"
 // ============================================================================

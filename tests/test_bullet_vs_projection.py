@@ -1,22 +1,24 @@
-"""Failing tests for the bullet-vs-projection disambiguation bug.
+"""Regression tests for distinguishing dot bullets from projections.
 
 When a multi-decl quantifier or comprehension has a bullet separator `. expr`
 and the expression starts with an identifier, the postfix parser greedily
 consumes `last_decl_var.identifier` as a named-field projection, swallowing
 the bullet and leaving no body expression.
 
-Root cause: `_parse_postfix` (parser.py, PERIOD-loop at ~line 3613) checks
+The original `_parse_postfix` checked
 `token_after_id.type in safe_followers` to decide whether `.identifier` is
 projection. `PLUS`, `MINUS`, `STAR`, etc. are in `safe_followers`, so
 `d . c + d` reads as `d.c` (projection) followed by `+ d` in the predicate,
 leaving `.expression = None` on the inner Quantifier.
 
-The fix must distinguish: when `_in_comprehension_body` is True and the
-identifier being "projected onto" has a basic-set type (N, Z, given set),
-projection is type-invalid and the period must be the bullet.
+Numeric selection `e.n` is ISO Z tuple selection. Spivey's *The Z Notation:
+A Reference Manual* (1992) omits this form and provides `first` and `second`
+for pairs, along with binding selection. Fuzz rejects `e.n`, which txt2tex
+supports for readable documents that are rendered without type checking. A
+spaced dot, or a dot after an integer literal in a predicate, still marks
+the bullet.
 
-Tests below are grouped by quantifier form.  Each xfail shows the *actual*
-wrong LaTeX so the eventual fix author can confirm the regression disappears.
+Tests below are grouped by quantifier form.
 
 Pass summary (all green after Option C' fix)
 --------------------------------------------

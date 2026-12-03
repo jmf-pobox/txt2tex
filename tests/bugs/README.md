@@ -38,7 +38,7 @@ A fixture is added when a bug is filed or fixed.
 | `bug7_text_block_math_heuristic.txt` | TEXT prose: `^`, colons, operator keywords and backslashes stay literal; only `$...$` is math |
 | `bug7f_text_colon_auto_math.txt` | Bare colons in TEXT prose are punctuation |
 | `bug8_multiline_abbrev_fuzz.txt` | Multi-line set comprehensions in Z paragraphs use `\\` breaks, not `\begin{array}`. Test: `tests/test_10_schemas/test_zed_blocks.py` |
-| `bug114_numeric_projection.txt` | [#114](https://github.com/jmf-pobox/txt2tex/issues/114) preserves `p.1` and `p.2` in quantifier predicates. Use `--zed` for this fixture because fuzz requires named fields. Covered by `tests/test_bullet_vs_projection.py`. |
+| `bug114_numeric_projection.txt` | [#114](https://github.com/jmf-pobox/txt2tex/issues/114) preserves `p.1` and `p.2` in quantifier predicates. The fuzz type checker rejects numeric tuple selection by design. Use `--zed` for this fixture. Covered by `tests/test_bullet_vs_projection.py`. |
 | `regression_in_operator_basic.txt` | Basic `y elem T` |
 | `regression_in_operator_simple.txt` | Simple membership |
 | `regression_in_operator_with_comparison.txt` | `elem` with bullet separator |
