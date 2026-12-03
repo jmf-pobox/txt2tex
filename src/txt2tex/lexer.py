@@ -318,6 +318,10 @@ class Lexer:
                     predicate_closers.append(closer)
                 elif token.type == predicate_closers[-1]:
                     predicate_closers.pop()
+                elif token.type == TokenType.RBRACKET:
+                    # End this bracket scope even if an inner delimiter is unclosed.
+                    while predicate_closers.pop() != TokenType.RBRACKET:
+                        pass
                 elif token.type == TokenType.RANGLE and token.value == ">":
                     # Here the ASCII glyph is a comparison. A sequence closer
                     # must match the innermost open delimiter.

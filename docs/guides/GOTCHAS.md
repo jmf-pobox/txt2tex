@@ -113,7 +113,7 @@ for complex relation arguments.
 
 ## 7. Put spaces around a less-than comparison inside `sigma[...]`
 
-Write `sigma[x < 10](R)` because the `<` in `sigma[x<10](R)` can start an
-ASCII sequence literal. The `<=` and `>=` operators work with or without
-spaces. A standalone greater-than comparison also accepts `sigma[x>1](R)`.
-See [#121](https://github.com/jmf-pobox/txt2tex/issues/121).
+Inside `sigma[...]`, write `sigma[x < 10](R)` because `<` in
+`sigma[x<10](R)` can start an ASCII sequence literal. A greater-than comparison
+such as `sigma[x>1](R)` works without spaces. The `<=` and `>=` operators work
+with or without spaces. See [#121](https://github.com/jmf-pobox/txt2tex/issues/121).

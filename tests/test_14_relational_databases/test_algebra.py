@@ -76,6 +76,21 @@ class TestAlgebraLexer:
         assert tokens[0].type == TokenType.SIGMA
         assert tokens[0].value == "sigma"
 
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("<sigma[(x>1](R)>", [TokenType.GREATER_THAN, TokenType.RANGLE]),
+            (
+                "<sigma[count(sigma[(x>1](R))>2](S)>",
+                [TokenType.GREATER_THAN, TokenType.GREATER_THAN, TokenType.RANGLE],
+            ),
+        ],
+    )
+    def test_sigma_releases_delimiters_at_closing_bracket(
+        self, text: str, expected: list[TokenType]
+    ) -> None:
+        assert [token.type for token in _lex(text) if token.value == ">"] == expected
+
     def test_pi_token(self) -> None:
         """'pi' lexes to PI token."""
         tokens = _lex("pi")
