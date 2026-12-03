@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`sigma[price>10](Item)` now accepts `>` without spaces.** A closing
+  `>` inside an ASCII sequence still closes that sequence. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121))
 - **`examples/Makefile` builds every example directory and stops on the first
   failure.** Directories 11, 12, 13, 16, 17 and user_guide were missing from the
   per-directory targets, later files in a directory ran from the wrong working

@@ -76,6 +76,21 @@ class TestAlgebraLexer:
         assert tokens[0].type == TokenType.SIGMA
         assert tokens[0].value == "sigma"
 
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("<sigma[(x>1](R)>", [TokenType.GREATER_THAN, TokenType.RANGLE]),
+            (
+                "<sigma[count(sigma[(x>1](R))>2](S)>",
+                [TokenType.GREATER_THAN, TokenType.GREATER_THAN, TokenType.RANGLE],
+            ),
+        ],
+    )
+    def test_sigma_releases_delimiters_at_closing_bracket(
+        self, text: str, expected: list[TokenType]
+    ) -> None:
+        assert [token.type for token in _lex(text) if token.value == ">"] == expected
+
     def test_pi_token(self) -> None:
         """'pi' lexes to PI token."""
         tokens = _lex("pi")
@@ -459,6 +474,33 @@ class TestRestrictGenerator:
         assert r"\geq" in result
         assert r"4" in result
 
+    @pytest.mark.parametrize(
+        ("source", "expected"),
+        [
+            ("sigma[#<1>>0](R)", r"\mathrm{Restrict}_{\# \langle 1 \rangle > 0}(R)"),
+            (
+                "sigma[f(<<(x>1)>, <>>)>0](R)",
+                (
+                    r"\mathrm{Restrict}_{f(\langle \langle (x > 1) \rangle,"
+                    r" \langle \rangle \rangle) > 0}(R)"
+                ),
+            ),
+            (
+                "sigma [f([[a]])>0 land #⟨1⟩>0](R)",
+                (
+                    r"\mathrm{Restrict}_{f(\lbag a \rbag) > 0"
+                    r" \land \# \langle 1 \rangle > 0}(R)"
+                ),
+            ),
+            (
+                "sigma[count(sigma[x>1](R))>2](S)",
+                r"\mathrm{Restrict}_{count(\mathrm{Restrict}_{x > 1}(R)) > 2}(S)",
+            ),
+        ],
+    )
+    def test_restrict_unspaced_comparison(self, source: str, expected: str) -> None:
+        assert _expr_latex(source) == expected
+
     def test_restrict_with_named_relation(self) -> None:
         r"""sigma[p](Artist) → \mathrm{Restrict}_{p}(Artist) (no relvar wrapping)."""
         result = _expr_latex("sigma[p](Artist)")
@@ -640,12 +682,11 @@ class TestAlgebraNegative:
         )
         assert err.token.line == 1
 
-    def test_sigma_unspaced_greater_than_hint(self) -> None:
-        """sigma[x>1](R) — error message suggests adding spaces around >."""
+    def test_sigma_comparison_requires_right_operand(self) -> None:
+        """sigma[x>](R) reports the missing operand at the closing bracket."""
         with pytest.raises(ParserError) as exc_info:
-            Parser(_lex("sigma[x>1](R)")).parse()
-        err = exc_info.value
-        assert "space" in err.message.lower()
+            Parser(_lex("sigma[x>](R)")).parse()
+        assert exc_info.value.token.type == TokenType.RBRACKET
 
     def test_sigma_unspaced_less_than_hint(self) -> None:
         """sigma[x<1](R) — error message suggests adding spaces around <."""

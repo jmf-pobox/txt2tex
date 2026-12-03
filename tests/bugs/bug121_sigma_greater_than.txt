@@ -1,0 +1,1 @@
+Cheap == sigma[price>10](Item)

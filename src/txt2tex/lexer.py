@@ -211,6 +211,15 @@ SINGLE_CHAR_TOKENS: dict[str, TokenType] = {
     "~": TokenType.TILDE,
 }
 
+_SIGMA_PREDICATE_CLOSERS = {
+    TokenType.LPAREN: TokenType.RPAREN,
+    TokenType.LBRACKET: TokenType.RBRACKET,
+    TokenType.LBRACE: TokenType.RBRACE,
+    TokenType.LANGLE: TokenType.RANGLE,
+    TokenType.LIMG: TokenType.RIMG,
+    TokenType.LBIND: TokenType.RBIND,
+}
+
 
 class LexerError(Exception):
     """Raised when lexer encounters invalid input."""
@@ -295,17 +304,37 @@ class Lexer:
     def tokenize(self) -> list[Token]:
         """Tokenize entire input and return list of tokens."""
         tokens: list[Token] = []
+        predicate_closers: list[TokenType] = []
         while not self._at_end() or self._token_buffer:
             # Drain the side-effect buffer before consuming more characters.
-            if self._token_buffer:
-                tokens.append(self._token_buffer.pop(0))
+            token = (
+                self._token_buffer.pop(0) if self._token_buffer else self._scan_token()
+            )
+            if token is None:
                 continue
-            token = self._scan_token()
-            if token is not None:
-                tokens.append(token)
-        # Drain any remaining buffered tokens before EOF.
-        while self._token_buffer:
-            tokens.append(self._token_buffer.pop(0))
+            if predicate_closers:
+                closer = _SIGMA_PREDICATE_CLOSERS.get(token.type)
+                if closer is not None:
+                    predicate_closers.append(closer)
+                elif token.type == predicate_closers[-1]:
+                    predicate_closers.pop()
+                elif token.type == TokenType.RBRACKET:
+                    # End this bracket scope even if an inner delimiter is unclosed.
+                    while predicate_closers.pop() != TokenType.RBRACKET:
+                        pass
+                elif token.type == TokenType.RANGLE and token.value == ">":
+                    # Here the ASCII glyph is a comparison. A sequence closer
+                    # must match the innermost open delimiter.
+                    token = Token(
+                        TokenType.GREATER_THAN, token.value, token.line, token.column
+                    )
+            elif (
+                token.type == TokenType.LBRACKET
+                and tokens
+                and tokens[-1].type == TokenType.SIGMA
+            ):
+                predicate_closers.append(TokenType.RBRACKET)
+            tokens.append(token)
         tokens.append(self._make_token(TokenType.EOF, ""))
         return tokens
 

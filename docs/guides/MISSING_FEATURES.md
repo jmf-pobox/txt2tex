@@ -17,7 +17,6 @@ features are recorded in [CHANGELOG.md](../../CHANGELOG.md).
 | Positional tuple projection `p.1` inside a quantifier body renders as a bullet (bug) | [#114](https://github.com/jmf-pobox/txt2tex/issues/114) |
 | Multi-declaration `lambda` without a `\|` constraint is rejected | [#115](https://github.com/jmf-pobox/txt2tex/issues/115) |
 | Reflexive and symmetric closure (`rcl`, `scl`) | [#117](https://github.com/jmf-pobox/txt2tex/issues/117) |
-| Unspaced `>` inside `sigma[...]` is rejected | [#121](https://github.com/jmf-pobox/txt2tex/issues/121) |
 | Line breaks after `;` in set comprehensions are not preserved | [#122](https://github.com/jmf-pobox/txt2tex/issues/122) |
 
 ---
@@ -129,6 +128,6 @@ syntax cannot express that in txt2tex today.
     - symmetric closure: `R union R~`
 
     Both type-check under fuzz and emit `R \cup \id X` and `R \cup R \inv`.
-7. **Unspaced `>` or `<` in `sigma[...]`**: `sigma[price>10](R)` stops with an error. Write `sigma[price > 10](R)` with spaces. Tracking: [#121](https://github.com/jmf-pobox/txt2tex/issues/121).
+7. **Less-than comparisons in `sigma[...]`**: Put spaces around `<` as in `sigma[price < 10](R)` to distinguish it from an ASCII sequence literal.
 8. **Line breaks after `;` in set comprehensions** are not preserved in the output. Tracking: [#122](https://github.com/jmf-pobox/txt2tex/issues/122).
 9. **Multi-declaration `lambda` without a `|` constraint** (`lambda x : N; y : N . x + y`) is rejected with `Expected '|' after quantifier binding`. Add a constraint: `lambda x : N; y : N | true . x + y`. Tracking: [#115](https://github.com/jmf-pobox/txt2tex/issues/115).
