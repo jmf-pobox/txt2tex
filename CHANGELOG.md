@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `sigma[price<10](Item)` now accepts `<` without spaces. Paired ASCII
+  angle brackets still delimit sequences. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121))
+
 ## [2.2.2] - 2026-12-03
 
 ### Fixed

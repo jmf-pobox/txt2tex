@@ -39,6 +39,7 @@ A fixture is added when a bug is filed or fixed.
 | `bug7f_text_colon_auto_math.txt` | Bare colons in TEXT prose are punctuation |
 | `bug8_multiline_abbrev_fuzz.txt` | Multi-line set comprehensions in Z paragraphs use `\\` breaks, not `\begin{array}`. Test: `tests/test_10_schemas/test_zed_blocks.py` |
 | `bug121_sigma_greater_than.txt` | ASCII `>` works as a comparison without spaces in a selection predicate. Issue [#121](https://github.com/jmf-pobox/txt2tex/issues/121) |
+| `bug121_sigma_less_than.txt` | ASCII `<` works as a comparison without spaces in a selection predicate. Issue [#121](https://github.com/jmf-pobox/txt2tex/issues/121) |
 | `regression_in_operator_basic.txt` | Basic `y elem T` |
 | `regression_in_operator_simple.txt` | Simple membership |
 | `regression_in_operator_with_comparison.txt` | `elem` with bullet separator |

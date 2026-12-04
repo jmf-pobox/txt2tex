@@ -128,6 +128,6 @@ syntax cannot express that in txt2tex today.
     - symmetric closure: `R union R~`
 
     Both type-check under fuzz and emit `R \cup \id X` and `R \cup R \inv`.
-7. **Less-than comparisons in `sigma[...]`**: Put spaces around `<` as in `sigma[price < 10](R)` to distinguish it from an ASCII sequence literal.
+7. **Ambiguous angle brackets in compound `sigma[...]` predicates**: Write `sigma[x < 10 land y > 2](R)` when `<` and `>` could otherwise form an ASCII sequence literal. See [GOTCHAS.md](GOTCHAS.md#7-use-spaces-if-two-comparisons-could-look-like-a-sequence).
 8. **Line breaks after `;` in set comprehensions** are not preserved in the output. Tracking: [#122](https://github.com/jmf-pobox/txt2tex/issues/122).
 9. **Multi-declaration `lambda` without a `|` constraint** (`lambda x : N; y : N . x + y`) is rejected with `Expected '|' after quantifier binding`. Add a constraint: `lambda x : N; y : N | true . x + y`. Tracking: [#115](https://github.com/jmf-pobox/txt2tex/issues/115).
