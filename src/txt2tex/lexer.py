@@ -226,6 +226,9 @@ _SIGMA_COMPARISON_LEFT = frozenset(_SIGMA_PREDICATE_CLOSERS.values()) | {
     TokenType.IDENTIFIER,
     TokenType.NUMBER,
     TokenType.STRING,
+    TokenType.TILDE,
+    TokenType.PLUS,
+    TokenType.STAR,
 }
 
 

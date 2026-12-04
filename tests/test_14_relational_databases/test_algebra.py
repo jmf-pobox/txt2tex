@@ -516,6 +516,11 @@ class TestRestrictGenerator:
             ("sigma[#<1><2](R)", r"\mathrm{Restrict}_{\# \langle 1 \rangle < 2}(R)"),
             ("sigma[x<<1>](R)", r"\mathrm{Restrict}_{x < \langle 1 \rangle}(R)"),
             ("sigma[f<1>>0](R)", r"\mathrm{Restrict}_{f(\langle 1 \rangle) > 0}(R)"),
+            ("sigma[R~<S](T)", r"\mathrm{Restrict}_{R \inv < S}(T)"),
+            ("sigma[R+<S](T)", r"\mathrm{Restrict}_{R \plus < S}(T)"),
+            ("sigma[R*<S](T)", r"\mathrm{Restrict}_{R \star < S}(T)"),
+            ("sigma[R+<1>](T)", r"\mathrm{Restrict}_{R \plus(\langle 1 \rangle)}(T)"),
+            ("sigma[R*<1>](T)", r"\mathrm{Restrict}_{R \star(\langle 1 \rangle)}(T)"),
             (
                 "sigma[x < 10 land y>2](R)",
                 r"\mathrm{Restrict}_{x < 10 \land y > 2}(R)",
