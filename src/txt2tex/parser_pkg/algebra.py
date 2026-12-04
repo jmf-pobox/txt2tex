@@ -270,17 +270,7 @@ class _AlgebraParser(ParserBase):  # pyright: ignore[reportUnusedClass]
             raise ParserError(
                 "Expected predicate expression in sigma[...]", self._current()
             )
-        try:
-            predicate = self._parse_expr()
-        except ParserError as inner:
-            if "⟩" in inner.message or "sequence literal" in inner.message:
-                raise ParserError(
-                    "Unspaced '<' inside sigma[...] is parsed as an angle "
-                    "bracket — add spaces around the operator "
-                    "(e.g. sigma[x < 1] not sigma[x<1])",
-                    bracket_tok,
-                ) from None
-            raise
+        predicate = self._parse_expr()
         if not self._match(TokenType.RBRACKET):
             raise ParserError("Expected ']' after sigma predicate", bracket_tok)
         self._advance()  # consume ']'

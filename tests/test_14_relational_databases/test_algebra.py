@@ -91,6 +91,10 @@ class TestAlgebraLexer:
     ) -> None:
         assert [token.type for token in _lex(text) if token.value == ">"] == expected
 
+    def test_sigma_preserves_angle_tokens_at_mismatched_closer(self) -> None:
+        angles = [t.type for t in _lex("<sigma[(x<1](R)>") if t.value in {"<", ">"}]
+        assert angles == [TokenType.LANGLE, TokenType.LANGLE, TokenType.RANGLE]
+
     def test_pi_token(self) -> None:
         """'pi' lexes to PI token."""
         tokens = _lex("pi")
@@ -496,6 +500,26 @@ class TestRestrictGenerator:
                 "sigma[count(sigma[x>1](R))>2](S)",
                 r"\mathrm{Restrict}_{count(\mathrm{Restrict}_{x > 1}(R)) > 2}(S)",
             ),
+            ("sigma[price<10](Item)", r"\mathrm{Restrict}_{price < 10}(Item)"),
+            (
+                "sigma[(x<1) land y>2](R)",
+                r"\mathrm{Restrict}_{(x < 1) \land y > 2}(R)",
+            ),
+            (
+                "sigma[{x : N | x<1} = s](R)",
+                r"\mathrm{Restrict}_{\{~ x : \nat | x < 1 ~\} = s}(R)",
+            ),
+            (
+                "sigma[<(x<1)> = s](R)",
+                r"\mathrm{Restrict}_{\langle (x < 1) \rangle = s}(R)",
+            ),
+            ("sigma[#<1><2](R)", r"\mathrm{Restrict}_{\# \langle 1 \rangle < 2}(R)"),
+            ("sigma[x<<1>](R)", r"\mathrm{Restrict}_{x < \langle 1 \rangle}(R)"),
+            ("sigma[f<1>>0](R)", r"\mathrm{Restrict}_{f(\langle 1 \rangle) > 0}(R)"),
+            (
+                "sigma[x < 10 land y>2](R)",
+                r"\mathrm{Restrict}_{x < 10 \land y > 2}(R)",
+            ),
         ],
     )
     def test_restrict_unspaced_comparison(self, source: str, expected: str) -> None:
@@ -688,12 +712,17 @@ class TestAlgebraNegative:
             Parser(_lex("sigma[x>](R)")).parse()
         assert exc_info.value.token.type == TokenType.RBRACKET
 
-    def test_sigma_unspaced_less_than_hint(self) -> None:
-        """sigma[x<1](R) — error message suggests adding spaces around <."""
+    def test_sigma_unclosed_ascii_sequence(self) -> None:
+        """A '<' starting an operand still introduces a sequence."""
         with pytest.raises(ParserError) as exc_info:
-            Parser(_lex("sigma[x<1](R)")).parse()
-        err = exc_info.value
-        assert "space" in err.message.lower()
+            Parser(_lex("sigma[<1](R)")).parse()
+        assert "close sequence literal" in exc_info.value.message
+
+    def test_sigma_unclosed_relation_after_comparison(self) -> None:
+        with pytest.raises(ParserError) as exc_info:
+            Parser(_lex("sigma[x<1](R")).parse()
+        assert "Expected ')' after sigma relation argument" in exc_info.value.message
+        assert exc_info.value.token.type == TokenType.EOF
 
     def test_sigma_paren_free_is_valid(self) -> None:
         """sigma[p] R — paren-free form is now valid syntax."""
