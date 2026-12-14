@@ -158,6 +158,15 @@ def test_reject_unproven_selection(source: str, message: str) -> None:
         render(source)
 
 
+def test_unknown_arity_suggests_a_checked_declaration() -> None:
+    with pytest.raises(NumericProjectionError, match="cannot infer tuple arity") as exc:
+        render("n == p.2")
+    message = str(exc.value)
+    assert "explicit product such as 'p : A cross B'" in message
+    assert "--zed" not in message
+    assert "NOFUZZ" not in message
+
+
 def test_unchecked_forms() -> None:
     assert "p.2" in render("p.2")
     assert "p.2" in render("n == p.2", fuzz=False)

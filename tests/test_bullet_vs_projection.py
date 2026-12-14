@@ -13,10 +13,10 @@ leaving `.expression = None` on the inner Quantifier.
 
 Numeric selection `e.n` is ISO Z tuple selection. Spivey's *The Z Notation:
 A Reference Manual* (1992) omits this form and provides `first` and `second`
-for pairs, along with binding selection. Fuzz rejects `e.n`, which txt2tex
-supports for readable documents that are rendered without type checking. A
-spaced dot, or a dot after an integer literal in a predicate, still marks
-the bullet.
+for pairs, along with binding selection. Fuzz rejects `e.n`, so txt2tex
+prints `e.n` and uses a projection function in the copy checked by fuzz.
+A spaced dot, or a dot after an integer literal in a predicate, still
+marks the bullet.
 
 Tests below are grouped by quantifier form.
 

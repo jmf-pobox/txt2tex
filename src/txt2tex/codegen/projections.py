@@ -142,7 +142,8 @@ class Projections:
         if not arity:
             raise NumericProjectionError(
                 f"{prefix}: cannot infer tuple arity. Declare the base with an "
-                "explicit product such as 'p : A cross B', or use --zed."
+                "explicit product such as 'p : A cross B', or use a named "
+                "projection function."
             )
         if not 1 <= index <= arity:
             raise NumericProjectionError(

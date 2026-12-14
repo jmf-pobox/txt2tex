@@ -2289,8 +2289,8 @@ class _ExpressionsParser(ParserBase):  # pyright: ignore[reportUnusedClass]
 
                     # ISO Z tuple selection (e.n) is absent from Spivey (1992),
                     # which provides first/second and binding selection. Fuzz
-                    # rejects e.n. The renderer keeps it for readability in
-                    # documents without type checking. In quantifier and
+                    # rejects e.n. The renderer prints e.n and uses a projection
+                    # function in the copy checked by fuzz. In quantifier and
                     # comprehension predicates, a spaced dot or a dot after
                     # an integer literal still goes to the bullet parser.
                     if self._in_comprehension_body and (
