@@ -8,6 +8,11 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32" or not Path("/bin/sh").is_file(),
+    reason="The macOS/Linux installer requires /bin/sh",
+)
+
 INSTALLER = Path(__file__).resolve().parents[1] / "install.sh"
 
 

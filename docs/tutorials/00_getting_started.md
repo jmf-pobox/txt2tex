@@ -353,8 +353,9 @@ your_document.log      # LaTeX compilation log
 
 ### Problem: Command not found
 
-**Solution:** Activate your Python 3.13+ virtual environment. If you need
-to create one, replace `python3.13` with your chosen interpreter:
+**Solution:** Activate your Python 3.13+ virtual environment. On Windows,
+follow the [manual installation instructions](../../README.md#manual-install).
+On macOS or Linux, replace `python3.13` with your chosen interpreter:
 
 ```bash
 python3.13 -m venv .venv  # Only if .venv does not exist
