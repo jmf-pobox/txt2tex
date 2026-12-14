@@ -37,7 +37,10 @@ if command -v uv >/dev/null 2>&1; then
   INSTALLER=uv
 elif command -v pipx >/dev/null 2>&1; then
   INSTALLER=pipx
-  PIPX_VENVS=$(pipx environment --value PIPX_LOCAL_VENVS)
+  if ! PIPX_VENVS=$(pipx environment --value PIPX_LOCAL_VENVS 2>/dev/null) ||
+     [ -z "$PIPX_VENVS" ]; then
+    PIPX_VENVS="${PIPX_HOME:-$HOME/.local/pipx}/venvs"
+  fi
   if python_version "$PIPX_VENVS/txt2tex/bin/python" >/dev/null 2>&1 &&
      "$PIPX_VENVS/txt2tex/bin/txt2tex" --version >/dev/null 2>&1; then
     PIPX_UPGRADE=yes

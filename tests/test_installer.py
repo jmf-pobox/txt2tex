@@ -30,12 +30,17 @@ def _python(path: Path, minor: int) -> None:
     )
 
 
-def _run(home: Path) -> subprocess.CompletedProcess[str]:
+def _run(home: Path, **extra_env: str) -> subprocess.CompletedProcess[str]:
     _python(home / "bin/python3", 12)
     return subprocess.run(  # noqa: S603 - local installer with isolated PATH
         ["/bin/sh", INSTALLER],
         cwd=home,
-        env={"HOME": str(home), "PATH": str(home / "bin"), "RUNNER": sys.executable},
+        env={
+            "HOME": str(home),
+            "PATH": str(home / "bin"),
+            "RUNNER": sys.executable,
+            **extra_env,
+        },
         capture_output=True,
         text=True,
         check=False,
@@ -107,4 +112,28 @@ def test_pipx_uses_reported_venvs_directory(
     assert (home / "calls").read_text().splitlines() == [
         "environment --value PIPX_LOCAL_VENVS",
         expected,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("status", "action"), [(2, "install"), (2, "reinstall"), (0, "reinstall")]
+)
+def test_pipx_without_venvs_report(home: Path, status: int, action: str) -> None:
+    python = home / "bin/python3.13"
+    _python(python, 13)
+    _command(
+        home / "bin/pipx",
+        'echo "$*" >> "$HOME/calls"\n'
+        f'if [ "$1" = environment ]; then exit {status}; fi',
+    )
+    env: dict[str, str] = {}
+    if action == "reinstall":
+        pipx_home = home / "legacy pipx"
+        (pipx_home / "venvs/txt2tex").mkdir(parents=True)
+        env["PIPX_HOME"] = str(pipx_home)
+    result = _run(home, **env)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (home / "calls").read_text().splitlines() == [
+        "environment --value PIPX_LOCAL_VENVS",
+        f"{action} --python {python} txt2tex",
     ]
