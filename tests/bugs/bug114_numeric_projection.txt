@@ -1,0 +1,5 @@
+axdef
+  f : N cross N -> N
+where
+  forall p : N cross N | f(p) = p.1 + p.2
+end

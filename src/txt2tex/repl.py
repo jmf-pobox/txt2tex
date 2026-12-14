@@ -15,6 +15,7 @@ from pathlib import Path
 from txt2tex.ast_nodes import Document
 from txt2tex.codegen.numeric_superscript import NumericSuperscriptError
 from txt2tex.codegen.paragraphs import RaInZedError
+from txt2tex.codegen.projections import NumericProjectionError
 from txt2tex.codegen.text_pipeline import InlineMathError
 from txt2tex.compile import compile_pdf, copy_latex_files
 from txt2tex.errors import ErrorFormatter
@@ -193,7 +194,7 @@ def process_input(
         generator.clear_warnings()
         print(f"Error: {e}", file=sys.stderr)
         return False
-    except NumericSuperscriptError as e:
+    except (NumericSuperscriptError, NumericProjectionError) as e:
         # Raised during generation (axdef/schema/gendef/abbreviation blocks
         # -- see process_input's isinstance(ast, Document) branch above --
         # always reach here; a bare single-line expression at the REPL

@@ -1128,7 +1128,24 @@ p.2              →  p.2         [second component]
 p.3              →  p.3         [third component]
 ```
 
-**Note:** Numeric projections (`.1`, `.2`, `.3`) are **not supported by fuzz** - they violate the fuzz grammar which requires identifiers after the period, not numbers. Use named schema fields instead (see below).
+Count components from 1. Keep the dot next to the tuple and the number:
+
+```text
+exists p : N cross N | p.1 = p.2
+```
+
+This asks whether a pair of natural numbers has equal components.
+As a standalone formula, it prints `p.1 = p.2` without a fuzz check.
+
+In a checked Z paragraph, txt2tex keeps the numeric notation in the PDF
+and gives fuzz a hidden copy. For pairs, that copy uses `first` and
+`second`. For flat tuples of three or more components, it uses a generic
+lambda that selects the requested component.
+
+Make the tuple's shape clear in its declaration. For example, `N cross N`
+specifies a pair, while `N cross N cross N` specifies a flat triple.
+The index alone cannot distinguish them. See [how fuzz checks tuple
+projections](FUZZ_VS_STD_LATEX.md#tuple-projection) for limitations.
 
 **Named field projection (schemas):**
 

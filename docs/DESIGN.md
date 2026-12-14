@@ -2322,6 +2322,37 @@ with `pk a : T` and `pk b : U` renders `\underline{a} : T` and
 5. *`schemapk`-only (no fuzz copy)* — rejected: the schema must be
    fuzz-validated.
 
+## ADR: Checking numeric tuple projections without changing the PDF
+
+**Invariant.** For a tuple `(x₁, …, xₙ)` and `1 ≤ i ≤ n`, the checked
+expression must select `xᵢ`. In particular, if two components have the
+same type, fuzz alone cannot detect that we selected the wrong one.
+Tests must check which variable the generated function returns.
+
+**Syntax.** In a quantified predicate or comprehension, the dot in `p.1`
+is a selection. A dot separated from either neighbour by whitespace can
+introduce the body instead, as in `mu p : N cross N | p.1 = p.2 . 0`.
+An integer literal cannot be the operand of a selection. Field names
+such as `r.name` use the ordinary fuzz grammar for binding selection.
+
+**Decision.** Use the same two-copy approach as for primary keys. Fuzz
+reads the complete checked paragraph in a discarded TeX box. The reader
+sees the numeric notation once. Later checked paragraphs see the names
+declared by the hidden copy. This is not a `NOFUZZ:` waiver.
+
+For a pair, `first` and `second` implement the two selections. For a
+larger flat tuple, a generic lambda binds one variable per component and
+returns the selected variable. A helper name must not capture a user name.
+Both copies must respect the same variable scopes and product parentheses.
+
+**Rejected alternatives.** `p.2` does not imply that `p` is a pair. For
+`A cross B cross C`, the result has type `B`. For `(A cross B) cross C`,
+it has type `C`. Chaining pair projections cannot select from a flat
+triple. Guessing the arity from the largest index can therefore change
+the mathematics. When the shape cannot be determined in a checked
+paragraph, report the limitation rather than silently skipping the check.
+For display-only formulas there is no checked paragraph to translate.
+
 ## ADR: WYSIWYG Line Breaks for Algebra and Set Operators
 
 **Date:** 2026-05-19
@@ -3599,9 +3630,11 @@ commentary so a reader can grep a document for the constant phrase
 
 **Enforced by a reject-if-clean lint.** NOFUZZ is a waiver for content
 fuzz genuinely cannot parse, not a way to silence a real type error. Each
-NOFUZZ box's body is independently probed by wrapping the same body lines
-in the corresponding *checked* environment and asking fuzz whether it
-type-checks on its own; if it does, the build fails —
+NOFUZZ box is probed independently in the corresponding *checked*
+environment. For numeric projections with known tuple shapes, the probe
+includes the same projection functions as an ordinary checked box. A
+probe must neither declare names for later paragraphs nor consume their
+helper definitions. If the box type-checks on its own, the build fails —
 
 ```text
 Error: NOFUZZ block at line N type-checks cleanly under fuzz — use a

@@ -1,0 +1,74 @@
+\documentclass[a4paper,10pt,fleqn]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb}
+\usepackage{adjustbox}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fuzz}
+\usepackage{zednofuzz}
+\usepackage{schemapk}
+\usepackage{zed-maths}
+\usepackage{zed-proof}
+\newdimen\savedleftskip
+\begin{document}
+
+\section*{Selecting tuple components}
+\addcontentsline{toc}{section}{Selecting tuple components}
+
+\subsection*{Adding the components of a pair}
+\addcontentsline{toc}{subsection}{Adding the components of a pair}
+
+\setbox0=\vbox{%
+\begin{axdef}
+total : \nat \cross \nat \fun \nat
+\where
+\forall p : \nat \cross \nat @ total(p) = first(p) + second(p)
+\end{axdef}
+
+}
+\let\projectionbox\axdef
+\let\endprojectionbox\endaxdef
+\begin{projectionbox}
+total : \nat \cross \nat \fun \nat
+\where
+\forall p : \nat \cross \nat @ total(p) = p.1 + p.2
+\end{projectionbox}
+
+\subsection*{Finding the artist for a play}
+\addcontentsline{toc}{subsection}{Finding the artist for a play}
+
+\begin{zed}[Event, Song, Artist]\end{zed}
+
+\setbox0=\vbox{%
+\begin{zed}
+pickThreeTwo[A,B,C] == (\lambda a:A; b:B; c:C @ b)
+\end{zed}
+\begin{axdef}
+plays : Event \fun (Song \cross Artist \cross \nat) \\
+performer : Event \fun Artist
+\where
+\forall e : Event @ performer(e) = pickThreeTwo(plays(e))
+\end{axdef}
+
+}
+\let\projectionbox\axdef
+\let\endprojectionbox\endaxdef
+\begin{projectionbox}
+plays : Event \fun (Song \cross Artist \cross \nat) \\
+performer : Event \fun Artist
+\where
+\forall e : Event @ performer(e) = plays(e).2
+\end{projectionbox}
+
+\subsection*{Using both definitions}
+\addcontentsline{toc}{subsection}{Using both definitions}
+
+\begin{axdef}
+example : \nat \\
+hits : Artist \fun \power Event
+\where
+example = total(2, 3) \\
+\forall a : Artist @ hits(a) = \{~ e : Event | performer(e) = a ~\}
+\end{axdef}
+
+\end{document}
