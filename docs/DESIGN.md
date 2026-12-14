@@ -1499,6 +1499,26 @@ customerId? : CustomerId \\
 routeId? : RouteId
 ```
 
+## ADR: Function application and ASCII comparisons in selection predicates
+
+**Decision.** Space-separated application associates to the left: `f x y`
+means `(f x) y`, not `f(x, y)`. Parentheses are optional for a single
+argument: `f x` and `f(x)` denote the same application.
+
+**Rule for `sigma[...]` (pending implementation in [PR #135](https://github.com/jmf-pobox/txt2tex/pull/135)).**
+After a complete operand, an adjacent ASCII `<` starts a comparison.
+Where an operand is expected, `<` can open a sequence. To pass an ASCII
+sequence as an argument, use a space (`f <1>`) or parentheses (`f(<1>)`).
+Reject `sigma[f<1>](R)` rather than guessing the missing operand. Unicode
+sequence brackets, free-type constructors such as `leaf<N>`, and expressions
+outside selection predicates are unaffected by this rule.
+
+**Reason.** The comparisons in `sigma[x<1 land y>2 land z<3](R)` must
+mean the same as in `sigma[x < 1 land y > 2 land z < 3](R)`. Matching `<`
+to a later `>` would turn `1 land y` into a sequence element and `x` into
+a function. Requiring parentheses for every application would instead
+invalidate ordinary `f x` expressions.
+
 ## ADR: Horizontal Schema Definition RHS (Phase 1.3)
 
 **Decision**: Represent the RHS of `Name defs RHS` as a union type

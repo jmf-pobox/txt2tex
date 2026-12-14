@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Development and the fuzz CI job now use Python 3.15. CI tests Python 3.12
   through 3.15. The minimum Python version remains 3.12.
 
+### Documentation
+
+- Clarify that `f x` and `f(x)` are equivalent and that `f x y` applies
+  the result of `f x` to `y`.
+
 ## [2.2.2] - 2026-12-03
 
 ### Fixed
