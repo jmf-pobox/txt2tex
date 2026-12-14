@@ -72,17 +72,28 @@ def test_uv_selects_python_313_over_default_312(home: Path, location: str) -> No
     assert (home / "calls").read_text().splitlines() == expected
 
 
-@pytest.mark.parametrize("action", ["install", "reinstall", "upgrade"])
-def test_pipx_uses_reported_venvs_directory(home: Path, action: str) -> None:
+@pytest.mark.parametrize(
+    ("state", "action"),
+    [
+        ("absent", "install"),
+        ("missing-python", "reinstall"),
+        ("missing-txt2tex", "reinstall"),
+        ("working", "upgrade"),
+    ],
+)
+def test_pipx_uses_reported_venvs_directory(
+    home: Path, state: str, action: str
+) -> None:
     python = home / "bin/python3.13"
     _python(python, 13)
     venv = home / "custom venvs/txt2tex"
     expected = f"{action} --python {python} txt2tex"
-    if action == "reinstall":
-        venv.mkdir(parents=True)
-    elif action == "upgrade":
+    if state != "absent":
         (venv / "bin").mkdir(parents=True)
+    if state in {"missing-txt2tex", "working"}:
         _python(venv / "bin/python", 13)
+    if state == "working":
+        _command(venv / "bin/txt2tex", '[ "$*" = --version ] && echo "txt2tex 1.0"')
         expected = "upgrade txt2tex"
     _command(
         home / "bin/pipx",
