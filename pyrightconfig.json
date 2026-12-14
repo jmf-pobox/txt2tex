@@ -14,7 +14,7 @@
   "reportUnknownMemberType": "warning",
   "reportUnknownVariableType": "warning",
   "reportMissingTypeStubs": "none",
-  "pythonVersion": "3.12",
+  "pythonVersion": "3.13",
   "strict": [
     "src/txt2tex"
   ],

@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "txt2tex"
 description = "Convert whiteboard-style mathematical notation to high-quality LaTeX"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = {text = "MIT"}
 authors = [
     { name = "JF", email = "jmf@pobox.com" },
@@ -16,7 +16,6 @@ dynamic = ["version"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -91,7 +90,7 @@ path = "src/txt2tex/__version__.py"
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [
@@ -175,7 +174,7 @@ exclude = [
 ]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 warn_return_any = true
 warn_unused_configs = true

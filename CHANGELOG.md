@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Development and the fuzz CI job now use Python 3.15. CI tests Python 3.12
-  through 3.15. The minimum Python version remains 3.12.
+- **Python 3.13 or later is required.** Python 3.12 users can continue to
+  use txt2tex 2.2.2. CI tests Python 3.13, 3.14 and 3.15. Development and
+  the fuzz CI job use Python 3.15.
 
 ### Documentation
 

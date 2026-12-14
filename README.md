@@ -34,11 +34,16 @@ This installs txt2tex, checks for LaTeX and optional tools (fuzz, latexmk), and 
 
 #### Step 1: Install txt2tex
 
+Use a **Python 3.13+** virtual environment. Replace `python3.13` with
+your chosen interpreter when creating it:
+
 ```bash
-pip install txt2tex
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install txt2tex
 ```
 
-Requires **Python 3.12+**. This gives you the `txt2tex` command.
+In each new shell, run `source .venv/bin/activate` before using `txt2tex`.
 
 #### Step 2: Install LaTeX (Required for PDF output)
 

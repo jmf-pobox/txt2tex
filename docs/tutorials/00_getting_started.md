@@ -18,7 +18,7 @@ txt2tex is a tool that converts whiteboard-style mathematical notation into beau
 
 ### Prerequisites
 
-1. **Python 3.12+** - The txt2tex tool is written in Python
+1. **Python 3.13+** - The txt2tex tool is written in Python
 2. **LaTeX distribution** - For PDF generation (TeX Live recommended)
 3. **fuzz** (optional) - For Z notation type checking
 
@@ -353,10 +353,13 @@ your_document.log      # LaTeX compilation log
 
 ### Problem: Command not found
 
-**Solution:** Ensure txt2tex is installed:
+**Solution:** Activate your Python 3.13+ virtual environment. If you need
+to create one, replace `python3.13` with your chosen interpreter:
 
 ```bash
-pip install txt2tex
+python3.13 -m venv .venv  # Only if .venv does not exist
+source .venv/bin/activate
+python -m pip install txt2tex
 txt2tex file.txt
 ```
 
