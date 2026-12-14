@@ -10,6 +10,9 @@ anything you find that is not listed.
 
 ## 1. Get set up
 
+`uv` reads `.python-version` and uses Python 3.15 for development. To test
+another supported version, run `UV_PYTHON=3.12 make check`, for example.
+
 ```bash
 # Clone the repository
 git clone https://github.com/jmf-pobox/txt2tex.git
@@ -127,8 +130,8 @@ Other targets:
   It is not a per-commit gate.
 
 CI runs `make lint`, `make format-check`, `make type`, `make type-pyright`, and
-`make test-cov` on Python 3.12 and 3.13, plus `make fuzz-check` once. CI does
-not run `make lint-md` or the e2e tests.
+`make test-cov` on Python 3.12, 3.13, 3.14 and 3.15. CI runs `make fuzz-check`
+on Python 3.15. It does not run `make lint-md` or the e2e tests.
 
 ### End-to-end tests
 

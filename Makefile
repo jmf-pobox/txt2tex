@@ -122,7 +122,10 @@ fuzz-check:  ## Type-check every examples/**/*.txt with fuzz (skips gracefully i
 	fi; \
 	echo "All examples fuzz type-check cleanly."
 
-##@ Complexity / code-quality assessment (local only; install with: uv sync --group complexity)
+##@ Complexity / code-quality assessment (local only; isolated Python 3.14 environment)
+
+complexity-history complexity-report: export UV_PYTHON = 3.14
+complexity-history complexity-report: export UV_PROJECT_ENVIRONMENT = .tmp/complexity-env
 
 complexity-history:  ## Seed/extend wily history (run after fresh clone; WILY_REVS=N to widen)
 	@command -v uv >/dev/null 2>&1 || { echo "uv not found; install: https://docs.astral.sh/uv/"; exit 1; }

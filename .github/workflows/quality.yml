@@ -18,7 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
 
     steps:
     - name: Checkout code
@@ -68,6 +70,7 @@ jobs:
     # Bump this deliberately, re-resolving the SHA for a real upstream
     # release -- never track a moving branch or tag.
     env:
+      UV_PYTHON: "3.15"
       FUZZ_REF: "6e76ce41990c9c72ae9ee4b68e1b603f501f50a5"  # tag: 2022-01-01
       # Compiler flags for the fuzz build; part of the cache key below.
       FUZZ_CFLAGS: "-O2 -std=gnu17"
@@ -81,7 +84,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
-        python-version: "3.12"
+        python-version: ${{ env.UV_PYTHON }}
 
     - name: Install uv
       run: pip install uv
