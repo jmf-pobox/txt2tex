@@ -34,11 +34,36 @@ This installs txt2tex, checks for LaTeX and optional tools (fuzz, latexmk), and 
 
 #### Step 1: Install txt2tex
 
+Use a **Python 3.13+** virtual environment. Substitute your installed
+Python version for `3.13` in the first command. Start in a directory
+where `.venv` does not exist. If `.venv` already exists, choose a new
+name such as `.venv-txt2tex` and use it in every command below, including
+activation. Creating an environment over an old one can retain Python 3.12.
+
+**macOS / Linux (Bash or Zsh):**
+
 ```bash
-pip install txt2tex
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install txt2tex
 ```
 
-Requires **Python 3.12+**. This gives you the `txt2tex` command.
+**Windows (PowerShell or Command Prompt):**
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install txt2tex
+.\.venv\Scripts\txt2tex.exe --version
+```
+
+To use `txt2tex` by name in each new shell, activate the environment
+from the directory where you created it:
+
+| Shell | Command |
+|-------|---------|
+| Bash or Zsh | `source .venv/bin/activate` |
+| PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| Command Prompt | `.venv\Scripts\activate.bat` |
 
 #### Step 2: Install LaTeX (Required for PDF output)
 
@@ -518,6 +543,12 @@ Multi-line blocks (PROOF:, EQUIV:, schema, etc.) are detected automatically — 
 ### Automatic Type Checking
 
 When the fuzz binary is installed (see [Installation](#installation)), txt2tex automatically runs type checking before PDF generation. This catches undefined variables, type mismatches, and specification errors.
+
+In a checked paragraph, write `p.1` or `p.2` to select a component of
+a pair. The PDF keeps those expressions. Fuzz checks the same paragraph
+using `first(p)` and `second(p)`. For longer tuples the generator uses a
+projection function matching the number of components. See the
+[pair and triple example](examples/05_sets/tuple_projections.txt).
 
 If fuzz is not installed, you'll see a note but compilation continues normally.
 

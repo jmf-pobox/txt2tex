@@ -37,6 +37,7 @@ Browse the `.txt` files to see:
 - Set comprehension patterns
 - Power set usage
 - Cartesian products and tuples
+- [Selecting components of pairs and triples](tuple_projections.txt)
 - Strict vs non-strict subsets
 
 ## See Also

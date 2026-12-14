@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "txt2tex"
 description = "Convert whiteboard-style mathematical notation to high-quality LaTeX"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = {text = "MIT"}
 authors = [
     { name = "JF", email = "jmf@pobox.com" },
@@ -16,8 +16,9 @@ dynamic = ["version"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Topic :: Text Processing :: Markup :: LaTeX",
@@ -56,11 +57,8 @@ dev = [
     "pytest-cov>=4.0.0",
     "pytest-xdist>=3.0.0",
 ]
-# `complexity` is the local-only complexity-report toolchain
-# (`make complexity-report`).  It is NOT installed in CI because some of
-# these distributions (notably `wily==2.0.0a1`) currently ship wheels only
-# for a subset of platforms.  Install on demand with
-# `uv sync --group complexity`.
+# wily lacks Python 3.15 wheels. The local-only `make complexity-history` and
+# `make complexity-report` targets automatically use Python 3.14 in .tmp/complexity-env.
 complexity = [
     # wily 2.0.0a1 is the version that supports radon 5.1+; pinned to that
     # major track via `--prerelease=allow` (project-level).
@@ -92,7 +90,7 @@ path = "src/txt2tex/__version__.py"
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [
@@ -176,7 +174,7 @@ exclude = [
 ]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 warn_return_any = true
 warn_unused_configs = true

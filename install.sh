@@ -22,38 +22,75 @@ fail() { printf '  %b✗%b %s\n' "$RED" "$NC" "$1"; exit 1; }
 
 info "Checking Python..."
 
+python_version() {
+  "$1" -c '
+import sys
+if sys.version_info < (3, 13):
+    sys.exit(1)
+print("%d.%d" % sys.version_info[:2])
+'
+}
+
+INSTALLER=pip
+PIPX_UPGRADE=no
+if command -v uv >/dev/null 2>&1; then
+  INSTALLER=uv
+elif command -v pipx >/dev/null 2>&1; then
+  INSTALLER=pipx
+  if ! PIPX_VENVS=$(pipx environment --value PIPX_LOCAL_VENVS 2>/dev/null) ||
+     [ -z "$PIPX_VENVS" ]; then
+    PIPX_VENVS="${PIPX_HOME:-$HOME/.local/pipx}/venvs"
+  fi
+  if python_version "$PIPX_VENVS/txt2tex/bin/python" >/dev/null 2>&1 &&
+     "$PIPX_VENVS/txt2tex/bin/txt2tex" --version >/dev/null 2>&1; then
+    PIPX_UPGRADE=yes
+  fi
+fi
+
 PYTHON=""
-for cmd in python3 python; do
-  if command -v "$cmd" >/dev/null 2>&1; then
-    PY_VERSION=$("$cmd" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
-    PY_MAJOR=$("$cmd" -c 'import sys; print(sys.version_info.major)')
-    PY_MINOR=$("$cmd" -c 'import sys; print(sys.version_info.minor)')
-    if [ "$PY_MAJOR" -gt 3 ] || { [ "$PY_MAJOR" -eq 3 ] && [ "$PY_MINOR" -ge 12 ]; }; then
-      PYTHON="$cmd"
-      ok "Python $PY_VERSION found ($cmd)"
-      break
-    fi
+for cmd in python3 python3.15 python3.14 python3.13 python; do
+  candidate=$(command -v "$cmd") || continue
+  if [ "$INSTALLER" = pipx ] && [ "${candidate%/*}" = "$PIPX_VENVS/txt2tex/bin" ]; then
+    continue
+  fi
+  if PY_VERSION=$(python_version "$candidate"); then
+    PYTHON="$candidate"
+    break
   fi
 done
 
-if [ -z "$PYTHON" ]; then
-  fail "Python 3.12+ not found. Install from https://www.python.org/downloads/"
+if [ -z "$PYTHON" ] && [ "$INSTALLER" = uv ] &&
+   candidate=$(uv python find --managed-python --no-project '>=3.13' 2>/dev/null) &&
+   PY_VERSION=$(python_version "$candidate"); then
+  PYTHON="$candidate"
+fi
+
+if [ -n "$PYTHON" ]; then
+  ok "Python $PY_VERSION found ($PYTHON)"
+elif [ "$PIPX_UPGRADE" != yes ]; then
+  fail "Python 3.13+ not found. Install from https://www.python.org/downloads/"
 fi
 
 # --- Step 2: Install txt2tex ---
 
 info "Installing txt2tex..."
 
-if command -v uv >/dev/null 2>&1; then
+if [ "$INSTALLER" = uv ]; then
   ok "uv found"
-  uv tool install txt2tex && ok "txt2tex installed via uv" || {
-    uv tool install --upgrade txt2tex && ok "txt2tex upgraded via uv"
-  }
-elif command -v pipx >/dev/null 2>&1; then
+  uv tool install --python "$PYTHON" --upgrade txt2tex
+  ok "txt2tex installed or upgraded via uv"
+elif [ "$INSTALLER" = pipx ]; then
   ok "pipx found"
-  pipx install txt2tex && ok "txt2tex installed via pipx" || {
-    pipx upgrade txt2tex && ok "txt2tex upgraded via pipx"
-  }
+  if [ "$PIPX_UPGRADE" = yes ]; then
+    pipx upgrade txt2tex
+    ok "txt2tex upgraded via pipx"
+  elif [ -d "$PIPX_VENVS/txt2tex" ]; then
+    pipx reinstall --python "$PYTHON" txt2tex
+    ok "txt2tex reinstalled via pipx"
+  else
+    pipx install --python "$PYTHON" txt2tex
+    ok "txt2tex installed via pipx"
+  fi
 else
   warn "Neither uv nor pipx found — using pip"
   "$PYTHON" -m pip install --user txt2tex && ok "txt2tex installed via pip"
@@ -63,10 +100,14 @@ if command -v txt2tex >/dev/null 2>&1; then
   ok "txt2tex command available: $(txt2tex --help 2>&1 | head -1)"
 else
   warn "txt2tex installed but not on PATH"
-  USER_BASE=$("$PYTHON" -m site --user-base 2>/dev/null || echo "$HOME/.local")
-  USER_BIN="$USER_BASE/bin"
+  if [ "$INSTALLER" = pipx ]; then
+    USER_BIN=${PIPX_BIN_DIR:-"$HOME/.local/bin"}
+  else
+    USER_BASE=$("$PYTHON" -m site --user-base 2>/dev/null || echo "$HOME/.local")
+    USER_BIN="$USER_BASE/bin"
+  fi
   printf '  You may need to add %s to your PATH:\n' "$USER_BIN"
-  printf '    export PATH="%s:$PATH"\n' "$USER_BIN"
+  printf "    export PATH=\"%s:\$PATH\"\n" "$USER_BIN"
 fi
 
 # --- Step 3: LaTeX distribution ---

@@ -270,7 +270,17 @@ class _AlgebraParser(ParserBase):  # pyright: ignore[reportUnusedClass]
             raise ParserError(
                 "Expected predicate expression in sigma[...]", self._current()
             )
+        predicate_start = self.pos
         predicate = self._parse_expr()
+        if self._match(TokenType.GREATER_THAN, TokenType.COMMA) and any(
+            tok.type == TokenType.LESS_THAN
+            for tok in self.tokens[predicate_start : self.pos]
+        ):
+            raise ParserError(
+                "In sigma[...], '<' immediately after an operand means less than. "
+                "For a sequence argument, use a space or parentheses: f <1> or f(<1>).",
+                self._current(),
+            )
         if not self._match(TokenType.RBRACKET):
             raise ParserError("Expected ']' after sigma predicate", bracket_tok)
         self._advance()  # consume ']'

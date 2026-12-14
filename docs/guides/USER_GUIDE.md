@@ -27,7 +27,8 @@ txt2tex emits standard LaTeX, so you can take any `.tex` file to Overleaf or you
 
 See [README.md](../../README.md) for installation instructions, including:
 
-- Installing via `pip install txt2tex`
+- Installing with `python -m pip install txt2tex` in an activated Python 3.13+
+  virtual environment
 - Setting up LaTeX packages for PDF generation
 - Optional fuzz typechecker binary
 
@@ -1127,7 +1128,24 @@ p.2              →  p.2         [second component]
 p.3              →  p.3         [third component]
 ```
 
-**Note:** Numeric projections (`.1`, `.2`, `.3`) are **not supported by fuzz** - they violate the fuzz grammar which requires identifiers after the period, not numbers. Use named schema fields instead (see below).
+Count components from 1. Keep the dot next to the tuple and the number:
+
+```text
+exists p : N cross N | p.1 = p.2
+```
+
+This asks whether a pair of natural numbers has equal components.
+As a standalone formula, it prints `p.1 = p.2` without a fuzz check.
+
+In a checked Z paragraph, txt2tex keeps the numeric notation in the PDF
+and gives fuzz a hidden copy. For pairs, that copy uses `first` and
+`second`. For flat tuples of three or more components, it uses a generic
+lambda that selects the requested component.
+
+Make the tuple's shape clear in its declaration. For example, `N cross N`
+specifies a pair, while `N cross N cross N` specifies a flat triple.
+The index alone cannot distinguish them. See [how fuzz checks tuple
+projections](FUZZ_VS_STD_LATEX.md#tuple-projection) for limitations.
 
 **Named field projection (schemas):**
 
@@ -1221,8 +1239,8 @@ application is not atomic, so the engine wraps it in parens automatically.
 You do not need to add explicit parens in your source:
 
 ```text
-seq (P X)              →  \seq~(\power X)     ← parens added by engine
-ran (bigcup (ran s))   →  \ran~(\bigcup~(\ran s))
+seq P X                →  \seq~(\power X)
+ran bigcup ran s       →  \ran (\bigcup (\ran s))
 ```
 
 ### Standard Sets
@@ -1634,7 +1652,7 @@ R comp S         →  \comp       [backward relational composition (fuzz \comp)]
 
 | Syntax | Meaning | Type | Usage |
 |--------|---------|------|-------|
-| `g o9 f` | Function composition | `A -> C` (function) | Creates new function |
+| `f o9 g` | Function composition | `A -> C` (function) | Applies `f` first, then `g` |
 | `g(f(x))` | Nested application | `C` (value) | Computes specific result |
 
 **Example:**
@@ -1643,11 +1661,11 @@ R comp S         →  \comp       [backward relational composition (fuzz \comp)]
 successor : N -> N
 square : N -> N
 
-squareSuccessor == square o9 successor    ← Defines a new function
-result = square(successor(5))             ← Computes the value 36
+(successor o9 square)(5) = square(successor(5))
 ```
 
-Both evaluate the same when applied to arguments: `(g o9 f)(x) = g(f(x))`, but composition creates a reusable function while nested application computes a specific value.
+The composition `successor o9 square` is a reusable function. At `5`, it
+computes the square of `6`, giving `36`.
 
 ### Closures
 
@@ -1744,43 +1762,36 @@ f : Year 77-> Table     →  Year ⇸ Table    [finite partial function]
 
 ### Function Application
 
-**Standard application:**
+Write `f x` or `f(x)` to apply `f` to `x`. Application groups from the left:
+`f x y` means `(f x) y`. The result of `f x` must itself be a function.
+In contrast, `f(x, y)` applies `f` once to the ordered pair `(x, y)`.
 
-```text
-f(x)             →  f(x)
-g(x, y, z)       →  g(x, y, z)
-```
+| Input | Generated LaTeX (fuzz mode) |
+|-------|-----------------------------|
+| `f x` or `f(x)` | `f(x)` |
+| `f x y`, `(f x) y` or `f(x)(y)` | `f(x)(y)` |
+| `f(x, y)` | `f(x, y)` |
+| `g(x, y, z)` | `g(x, y, z)` |
+| `f(g(h(x)))` | `f(g(h(x)))` |
 
-**Important:** Function application requires explicit parentheses - juxtaposition is not supported:
+Application binds more tightly than addition. In `f x + y`, add `y` to
+the result of `f x`. To pass the sum to `f`, write `f (x + y)`.
 
-```text
-✅ Correct:   f(x), dom(R)
-❌ Incorrect: f x, dom R
-```
+**Domain and type application:**
 
-**Generic instantiation:**
+Parentheses are optional around a simple operand here too:
 
-```text
-seq(N)           →  seq N
-P(X)             →  P X
-```
-
-**Type application also requires parentheses:**
-
-```text
-✅ Correct:   seq(Entry), P(Person)
-❌ Incorrect: seq Entry, P Person
-```
-
-**Nested application:**
-
-```text
-f(g(h(x)))       →  f(g(h(x)))
-```
+| Input | Generated LaTeX (fuzz mode) | Meaning |
+|-------|-----------------------------|---------|
+| `dom R` or `dom(R)` | `\dom R` | Domain of `R` |
+| `seq N` or `seq(N)` | `\seq~\nat` | Sequences of natural numbers |
+| `seq Entry` or `seq(Entry)` | `\seq~Entry` | Sequences of entries |
+| `P Person` or `P(Person)` | `\power Person` | All subsets of `Person` |
+| `P X` or `P(X)` | `\power X` | Power set of `X` |
 
 **General function application:**
 
-Any expression can be applied as a function:
+You can apply a function-valued expression or take the image of a set under a relation:
 
 ```text
 (f ++ g)(x)              [override then apply]
@@ -1988,8 +1999,8 @@ end
 ### Sequence Types
 
 ```text
-seq(X)           →  seq X       [set of all sequences of type X]
-iseq(X)          →  iseq X      [set of all injective sequences]
+seq X or seq(X)    →  \seq~X    [set of all sequences of type X]
+iseq X or iseq(X)  →  \iseq~X   [set of all injective sequences]
 ```
 
 **With generic instantiation:**
@@ -3421,7 +3432,7 @@ LongBooks == pi[bookId, isbn](sigma[pages >= 200](Book))
 |----------|------|-------|
 | `sigma`, `pi` | prefix-with-args | atom (tightest) |
 | `R[NEW/OLD]` | postfix (inside relational context) | atom |
-| `f(x)` | function application | atom |
+| `f x`, `f(x)` | function application (left-associative) | tighter than `intersect` and `setminus` |
 | `intersect`, `setminus` (`\`) | infix | tighter than cross |
 | `cross`, `join`, `div`, `group`, `ungroup` | infix | middle |
 | `union`, `++` (override) | infix | loosest (of this group) |
@@ -4004,15 +4015,16 @@ These do not need manual line breaking.
 - **Generic instantiation:** `Type[X]` (no space before `[`) vs `p [just]` (space before `[`)
 - **Caret operator:** `s ^ t` (space before `^`) is concatenation, `R^n` (no space) is relation iteration
 
-### Parentheses Requirements
+### Application and Parentheses
 
-- **Function application:** `f(x)` not `f x`
-- **Type application:** `seq(N)` not `seq N`
+- **Function application:** `f x` or `f(x)`; `f x y` means `(f x) y`.
+- **Domain:** `dom R` or `dom(R)`.
+- **Type application:** `seq N` or `seq(N)`; `P Person` or `P(Person)`.
 - **Nested quantifiers in land/lor:** `p land (forall x : N | P)`
 
 ### Common Pitfalls
 
-1. **Forgetting parentheses** in function calls
+1. **Confusing successive applications** (`f x y`) with one application to a pair (`f(x, y)`).
 2. **Nested quantifiers** without proper parenthesization
 3. **Smart quotes** in text - use ASCII quotes or PURETEXT blocks
 4. **Underscore in identifiers** not supported by fuzz typechecker (but works in txt2tex)

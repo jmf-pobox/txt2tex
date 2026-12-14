@@ -219,13 +219,11 @@ _SIGMA_PREDICATE_CLOSERS = {
     TokenType.LIMG: TokenType.RIMG,
     TokenType.LBIND: TokenType.RBIND,
 }
-_SIGMA_NON_ANGLE_CLOSERS = frozenset(_SIGMA_PREDICATE_CLOSERS.values()) - {
-    TokenType.RANGLE
-}
 _SIGMA_COMPARISON_LEFT = frozenset(_SIGMA_PREDICATE_CLOSERS.values()) | {
     TokenType.IDENTIFIER,
     TokenType.NUMBER,
     TokenType.STRING,
+    TokenType.RBAG,
     TokenType.TILDE,
     TokenType.PLUS,
     TokenType.STAR,
@@ -315,7 +313,7 @@ class Lexer:
     def tokenize(self) -> list[Token]:
         """Tokenize entire input and return list of tokens."""
         tokens: list[Token] = []
-        predicate_closers: list[tuple[TokenType, int]] = []
+        predicate_closers: list[TokenType] = []
         while not self._at_end() or self._token_buffer:
             # Drain the side-effect buffer before consuming more characters.
             token = (
@@ -324,19 +322,25 @@ class Lexer:
             if token is None:
                 continue
             if predicate_closers:
+                # Decide at the opener. A later '>' may belong to a second
+                # comparison, as in sigma[x<1 land y>2](R).
                 if (
-                    predicate_closers[-1][0] == TokenType.RANGLE
-                    and token.type in _SIGMA_NON_ANGLE_CLOSERS
+                    token.type == TokenType.LANGLE
+                    and token.value == "<"
+                    and tokens[-1].type in _SIGMA_COMPARISON_LEFT
+                    and not self.text[self.pos - 2].isspace()
                 ):
-                    self._resolve_sigma_less_than(token.type, tokens, predicate_closers)
+                    token = Token(
+                        TokenType.LESS_THAN, token.value, token.line, token.column
+                    )
                 closer = _SIGMA_PREDICATE_CLOSERS.get(token.type)
                 if closer is not None:
-                    predicate_closers.append((closer, len(tokens)))
-                elif token.type == predicate_closers[-1][0]:
+                    predicate_closers.append(closer)
+                elif token.type == predicate_closers[-1]:
                     predicate_closers.pop()
                 elif token.type == TokenType.RBRACKET:
                     # End this bracket scope even if an inner delimiter is unclosed.
-                    while predicate_closers.pop()[0] != TokenType.RBRACKET:
+                    while predicate_closers.pop() != TokenType.RBRACKET:
                         pass
                 elif token.type == TokenType.RANGLE and token.value == ">":
                     # Here the ASCII glyph is a comparison. A sequence closer
@@ -349,36 +353,10 @@ class Lexer:
                 and tokens
                 and tokens[-1].type == TokenType.SIGMA
             ):
-                predicate_closers.append((TokenType.RBRACKET, len(tokens)))
+                predicate_closers.append(TokenType.RBRACKET)
             tokens.append(token)
         tokens.append(self._make_token(TokenType.EOF, ""))
         return tokens
-
-    @staticmethod
-    def _resolve_sigma_less_than(
-        closer: TokenType,
-        tokens: list[Token],
-        predicate_closers: list[tuple[TokenType, int]],
-    ) -> None:
-        """Treat an unpaired ASCII '<' after an operand as a comparison."""
-        scope_index = len(predicate_closers) - 1
-        while predicate_closers[scope_index][0] == TokenType.RANGLE:
-            _, opener_index = predicate_closers[scope_index]
-            if (
-                tokens[opener_index].value != "<"
-                or tokens[opener_index - 1].type not in _SIGMA_COMPARISON_LEFT
-            ):
-                return
-            scope_index -= 1
-        if predicate_closers[scope_index][0] != closer:
-            return
-        # A paired '<...>' has already closed and keeps its sequence meaning.
-        for _, opener_index in predicate_closers[scope_index + 1 :]:
-            opener = tokens[opener_index]
-            tokens[opener_index] = Token(
-                TokenType.LESS_THAN, opener.value, opener.line, opener.column
-            )
-        del predicate_closers[scope_index + 1 :]
 
     def _at_end(self) -> bool:
         """Check if we've reached end of input."""

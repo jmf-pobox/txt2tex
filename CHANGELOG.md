@@ -9,8 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `sigma[price<10](Item)` now accepts `<` without spaces. Paired ASCII
-  angle brackets still delimit sequences. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121))
+- `sigma[x<1 land y>2](R)` now reads both comparisons correctly.
+  Pass ASCII sequence arguments as `f <1>` or `f(<1>)` in a selection. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121))
+
+## [2.3.0] - 2026-12-14
+
+### Changed
+
+- **Python 3.13 or later is required.** Python 3.12 users can continue to
+  use txt2tex 2.2.2. CI tests Python 3.13, 3.14 and 3.15. Development and
+  the fuzz CI job use Python 3.15.
+- The installer looks for a supported Python on your PATH or in uv's
+  managed installations. It can upgrade a working pipx installation in
+  place and rebuild one that depends on an unsupported interpreter.
+
+### Fixed
+
+- **Numeric tuple projections inside predicates** ([#114](https://github.com/jmf-pobox/txt2tex/issues/114)).
+  `p.1` selects a component; a spaced dot can still introduce the body of
+  a quantifier or comprehension. For a known tuple shape, the PDF retains
+  the numeric selection and fuzz checks an equivalent projection function.
+- The CLI rejects an unnecessary `NOFUZZ:` waiver when the translated
+  projection can be checked. Remove the waiver to keep the box checked.
+
+### Documentation
+
+- Clarify that `f x` and `f(x)` are equivalent and that `f x y` applies
+  the result of `f x` to `y`.
 
 ## [2.2.2] - 2026-12-03
 

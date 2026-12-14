@@ -91,9 +91,9 @@ class TestAlgebraLexer:
     ) -> None:
         assert [token.type for token in _lex(text) if token.value == ">"] == expected
 
-    def test_sigma_preserves_angle_tokens_at_mismatched_closer(self) -> None:
+    def test_mismatched_closer_still_ends_sigma_scope(self) -> None:
         angles = [t.type for t in _lex("<sigma[(x<1](R)>") if t.value in {"<", ">"}]
-        assert angles == [TokenType.LANGLE, TokenType.LANGLE, TokenType.RANGLE]
+        assert angles == [TokenType.LANGLE, TokenType.LESS_THAN, TokenType.RANGLE]
 
     def test_pi_token(self) -> None:
         """'pi' lexes to PI token."""
@@ -515,12 +515,23 @@ class TestRestrictGenerator:
             ),
             ("sigma[#<1><2](R)", r"\mathrm{Restrict}_{\# \langle 1 \rangle < 2}(R)"),
             ("sigma[x<<1>](R)", r"\mathrm{Restrict}_{x < \langle 1 \rangle}(R)"),
-            ("sigma[f<1>>0](R)", r"\mathrm{Restrict}_{f(\langle 1 \rangle) > 0}(R)"),
+            ("sigma[f x](R)", r"\mathrm{Restrict}_{f(x)}(R)"),
+            ("sigma[f <>](R)", r"\mathrm{Restrict}_{f(\langle \rangle)}(R)"),
+            (
+                "sigma[f <<1>, <>>](R)",
+                (
+                    r"\mathrm{Restrict}_{f(\langle \langle 1 \rangle,"
+                    r" \langle \rangle \rangle)}(R)"
+                ),
+            ),
+            ("sigma[f⟨1⟩>0](R)", r"\mathrm{Restrict}_{f(\langle 1 \rangle) > 0}(R)"),
+            ("sigma[f <1>>0](R)", r"\mathrm{Restrict}_{f(\langle 1 \rangle) > 0}(R)"),
+            ("sigma[f(<1>)>0](R)", r"\mathrm{Restrict}_{f(\langle 1 \rangle) > 0}(R)"),
             ("sigma[R~<S](T)", r"\mathrm{Restrict}_{R \inv < S}(T)"),
             ("sigma[R+<S](T)", r"\mathrm{Restrict}_{R \plus < S}(T)"),
             ("sigma[R*<S](T)", r"\mathrm{Restrict}_{R \star < S}(T)"),
-            ("sigma[R+<1>](T)", r"\mathrm{Restrict}_{R \plus(\langle 1 \rangle)}(T)"),
-            ("sigma[R*<1>](T)", r"\mathrm{Restrict}_{R \star(\langle 1 \rangle)}(T)"),
+            ("sigma[R+ <1>](T)", r"\mathrm{Restrict}_{R \plus(\langle 1 \rangle)}(T)"),
+            ("sigma[R* <1>](T)", r"\mathrm{Restrict}_{R \star(\langle 1 \rangle)}(T)"),
             (
                 "sigma[x < 10 land y>2](R)",
                 r"\mathrm{Restrict}_{x < 10 \land y > 2}(R)",
@@ -529,6 +540,30 @@ class TestRestrictGenerator:
     )
     def test_restrict_unspaced_comparison(self, source: str, expected: str) -> None:
         assert _expr_latex(source) == expected
+
+    @pytest.mark.parametrize(
+        ("compact", "spaced", "expected"),
+        [
+            ("x<1 land y>2", "x < 1 land y > 2", r"x < 1 \land y > 2"),
+            (
+                "x<1 land y>2 land z<3",
+                "x < 1 land y > 2 land z < 3",
+                r"x < 1 \land y > 2 \land z < 3",
+            ),
+            (
+                "count(sigma[x<1 land y>2](R))<3",
+                "count(sigma[x < 1 land y > 2](R)) < 3",
+                r"count(\mathrm{Restrict}_{x < 1 \land y > 2}(R)) < 3",
+            ),
+        ],
+    )
+    def test_sigma_comparison_spacing(
+        self, compact: str, spaced: str, expected: str
+    ) -> None:
+        for predicate in (compact, spaced):
+            assert _expr_latex(f"sigma[{predicate}](R)") == (
+                rf"\mathrm{{Restrict}}_{{{expected}}}(R)"
+            )
 
     def test_restrict_with_named_relation(self) -> None:
         r"""sigma[p](Artist) → \mathrm{Restrict}_{p}(Artist) (no relvar wrapping)."""
@@ -716,6 +751,15 @@ class TestAlgebraNegative:
         with pytest.raises(ParserError) as exc_info:
             Parser(_lex("sigma[x>](R)")).parse()
         assert exc_info.value.token.type == TokenType.RBRACKET
+
+    @pytest.mark.parametrize("argument", ["f<1>", "f<1>>0", "f<1,2>"])
+    def test_sigma_adjacent_sequence_hint(self, argument: str) -> None:
+        with pytest.raises(ParserError) as exc_info:
+            Parser(_lex(f"sigma[{argument}](R)")).parse()
+        error = exc_info.value
+        assert "f <1> or f(<1>)" in error.message
+        assert error.token.line == 1
+        assert error.token.column == 10
 
     def test_sigma_unclosed_ascii_sequence(self) -> None:
         """A '<' starting an operand still introduces a sequence."""

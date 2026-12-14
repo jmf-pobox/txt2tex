@@ -5,7 +5,7 @@ This directory contains examples covering functions and their types.
 ## Topics Covered
 
 - Function types (partial, total, injective, surjective, bijective)
-- Function application (explicit parentheses required)
+- Function application (`f x` or `f(x)`)
 - Lambda expressions (`lambda`)
 - Function composition (`o9`)
 - Function override (`++`)
@@ -27,7 +27,10 @@ f : X 77-> Y     →  X ⇸ Y       [finite partial function]
 ## Key Operations
 
 ```text
-f(x)                     [function application - REQUIRES parentheses]
+f x                      [same as f(x)]
+f x y                    [apply f to x, then apply the result to y]
+f(x, y)                  [apply f once to the pair (x, y)]
+dom R                    [domain of R, also written dom(R)]
 lambda x : N . x^2       [lambda expression]
 f o9 g                   [composition: (f o9 g)(x) = g(f(x))]
 f ++ g                   [override: g takes precedence on overlap]
@@ -36,10 +39,13 @@ f ++ g                   [override: g takes precedence on overlap]
 
 ## Important Notes
 
-- **Function application requires explicit parentheses**: Use `f(x)`, NOT `f x`
-- **Type application also requires parentheses**: Use `seq(N)`, NOT `seq N`
+- **Application groups from the left**: `f x y` means `(f x) y`, not `f(x, y)`.
+- **Application binds more tightly than addition**: `f x + y` adds `y` to
+  the result. Use `f (x + y)` to pass the sum to `f`.
+- **Type application**: Write `seq N` or `seq(N)` for sequences of natural
+  numbers, and `P Person` or `P(Person)` for the power set of `Person`.
 - **Composition vs nested application**:
-  - `g o9 f` creates a new function (type: function)
+  - `f o9 g` creates a function that applies `f` first, then `g`
   - `g(f(x))` computes a specific value (type: result type)
 
 ## Examples in This Directory

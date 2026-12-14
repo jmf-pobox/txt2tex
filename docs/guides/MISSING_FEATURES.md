@@ -14,7 +14,6 @@ features are recorded in [CHANGELOG.md](../../CHANGELOG.md).
 | `LET` construct for local definitions | [#116](https://github.com/jmf-pobox/txt2tex/issues/116) |
 | User-defined operator templates (`_op_`, `op _`) | [#118](https://github.com/jmf-pobox/txt2tex/issues/118) |
 | `NOFUZZ:` on `gendef` boxes (`gendefnofuzz`) | [#100](https://github.com/jmf-pobox/txt2tex/issues/100) |
-| Positional tuple projection `p.1` inside a quantifier body renders as a bullet (bug) | [#114](https://github.com/jmf-pobox/txt2tex/issues/114) |
 | Multi-declaration `lambda` without a `\|` constraint is rejected | [#115](https://github.com/jmf-pobox/txt2tex/issues/115) |
 | Reflexive and symmetric closure (`rcl`, `scl`) | [#117](https://github.com/jmf-pobox/txt2tex/issues/117) |
 | Line breaks after `;` in set comprehensions are not preserved | [#122](https://github.com/jmf-pobox/txt2tex/issues/122) |
@@ -111,9 +110,7 @@ syntax cannot express that in txt2tex today.
 ## Known Limitations
 
 1. **Superscript `^`**: Only for relation iteration (`R^n`), not arithmetic (`x^2`). Write `x * x` for squaring. If you need the literal `n^2` form to appear (for example in teaching material), mark the containing `axdef`/`schema`/`zed`-paragraph box with `NOFUZZ:` — see [USER_GUIDE.md § NOFUZZ](USER_GUIDE.md#nofuzz--marking-content-fuzz-cant-check). `NOFUZZ:` renders the box normally (fuzz just skips checking it) and is enforced by a reject-if-clean lint, so it can't be used to hide an actual type error. `gendef` boxes are not yet supported by `NOFUZZ:` ([#100](https://github.com/jmf-pobox/txt2tex/issues/100)); no LaTeX environment exists for them yet.
-2. **Tuple projection**: Use named fields (`x.field`). Two separate problems affect positional projection (`.1`, `.2`):
-    - **fuzz limitation.** txt2tex parses and emits `p.2`, but fuzz rejects numeric projection because its grammar requires a name after the dot. For `q = p.2` in an `axdef`, `uv run txt2tex --tex-only` reports `Syntax error at symbol "2"`. See [FUZZ_VS_STD_LATEX.md](FUZZ_VS_STD_LATEX.md). Use a schema with named fields, or mark the box `NOFUZZ:`.
-    - **parser bug.** Inside a quantifier body the first `p.1` is read as the bullet separator and renders as `p @ 1`. Tracking: [#114](https://github.com/jmf-pobox/txt2tex/issues/114).
+2. **Numeric tuple projections**: For type checking, txt2tex needs to know the tuple's shape. `p.2` alone does not say whether `p` is a pair or a longer tuple. Make the product explicit in the declaration. The PDF retains `p.2`; the hidden copy for fuzz uses `second` for a pair or a generic projection lambda for a longer flat tuple. See [Tuple Projection](FUZZ_VS_STD_LATEX.md#tuple-projection).
 3. **fuzz parallel-binding in set comprehensions**: fuzz requires sequential binding of schema text (Z RM §3.5 allows parallel; fuzz tightens this). The generator automatically works around this for `forall`/`exists`/`exists1`/`mu`/`lambda` by reordering declarations. Set comprehensions using multiple schemas with cross-references raise a clear error directing you to rewrite as a single declaration sequence.
 4. **`id` is reserved**: maps to `\id` (the identity relation operator). It cannot be used as a schema-component name, variable, or relation name. Use `tid`, `rid`, `entityId`, etc. instead. (Other Z RM names that are similarly reserved: `dom`, `ran`, `inv`, `pre` — anything in the standard Z toolkit.)
 5. **Underscore in identifiers**: txt2tex applies a heuristic when generating LaTeX (fuzz mode):
@@ -128,6 +125,6 @@ syntax cannot express that in txt2tex today.
     - symmetric closure: `R union R~`
 
     Both type-check under fuzz and emit `R \cup \id X` and `R \cup R \inv`.
-7. **Ambiguous angle brackets in compound `sigma[...]` predicates**: Write `sigma[x < 10 land y > 2](R)` when `<` and `>` could otherwise form an ASCII sequence literal. See [GOTCHAS.md](GOTCHAS.md#7-use-spaces-if-two-comparisons-could-look-like-a-sequence).
+7. **ASCII sequence arguments in `sigma[...]`**: Write `f <1>` or `f(<1>)`. An adjacent `<` after an operand means less than. See [GOTCHAS.md](GOTCHAS.md#7-separate-ascii-sequence-arguments-in-selections).
 8. **Line breaks after `;` in set comprehensions** are not preserved in the output. Tracking: [#122](https://github.com/jmf-pobox/txt2tex/issues/122).
 9. **Multi-declaration `lambda` without a `|` constraint** (`lambda x : N; y : N . x + y`) is rejected with `Expected '|' after quantifier binding`. Add a constraint: `lambda x : N; y : N | true . x + y`. Tracking: [#115](https://github.com/jmf-pobox/txt2tex/issues/115).

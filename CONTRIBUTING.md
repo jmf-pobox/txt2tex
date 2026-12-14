@@ -10,6 +10,9 @@ anything you find that is not listed.
 
 ## 1. Get set up
 
+`uv` reads `.python-version` and uses Python 3.15 for development. To test
+the minimum supported version, run `UV_PYTHON=3.13 make check`.
+
 ```bash
 # Clone the repository
 git clone https://github.com/jmf-pobox/txt2tex.git
@@ -46,7 +49,7 @@ needed for the agent team (section 10). Run `make dev-setup` to install it.
 `main` is protected. Every change goes through a branch and a pull request.
 Merging requires:
 
-- The `quality` checks to pass on Python 3.12 and 3.13
+- The `quality` checks to pass on Python 3.13, 3.14 and 3.15
 - All review threads resolved
 
 Name branches with a prefix that says what the change is:
@@ -127,8 +130,8 @@ Other targets:
   It is not a per-commit gate.
 
 CI runs `make lint`, `make format-check`, `make type`, `make type-pyright`, and
-`make test-cov` on Python 3.12 and 3.13, plus `make fuzz-check` once. CI does
-not run `make lint-md` or the e2e tests.
+`make test-cov` on Python 3.13, 3.14 and 3.15. CI runs `make fuzz-check`
+on Python 3.15. It does not run `make lint-md` or the e2e tests.
 
 ### End-to-end tests
 
