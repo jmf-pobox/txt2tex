@@ -35,7 +35,10 @@ This installs txt2tex, checks for LaTeX and optional tools (fuzz, latexmk), and 
 #### Step 1: Install txt2tex
 
 Use a **Python 3.13+** virtual environment. Substitute your installed
-Python version for `3.13` in the first command.
+Python version for `3.13` in the first command. Start in a directory
+where `.venv` does not exist. If `.venv` already exists, choose a new
+name such as `.venv-txt2tex` and use it in every command below, including
+activation. Creating an environment over an old one can retain Python 3.12.
 
 **macOS / Linux (Bash or Zsh):**
 

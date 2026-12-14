@@ -31,38 +31,54 @@ print("%d.%d" % sys.version_info[:2])
 '
 }
 
+INSTALLER=pip
+PIPX_UPGRADE=no
+if command -v uv >/dev/null 2>&1; then
+  INSTALLER=uv
+elif command -v pipx >/dev/null 2>&1; then
+  INSTALLER=pipx
+  PIPX_VENVS=$(pipx environment --value PIPX_LOCAL_VENVS)
+  if python_version "$PIPX_VENVS/txt2tex/bin/python" >/dev/null 2>&1 &&
+     "$PIPX_VENVS/txt2tex/bin/txt2tex" --version >/dev/null 2>&1; then
+    PIPX_UPGRADE=yes
+  fi
+fi
+
 PYTHON=""
 for cmd in python3 python3.15 python3.14 python3.13 python; do
-  if candidate=$(command -v "$cmd") && PY_VERSION=$(python_version "$candidate"); then
+  candidate=$(command -v "$cmd") || continue
+  if [ "$INSTALLER" = pipx ] && [ "${candidate%/*}" = "$PIPX_VENVS/txt2tex/bin" ]; then
+    continue
+  fi
+  if PY_VERSION=$(python_version "$candidate"); then
     PYTHON="$candidate"
     break
   fi
 done
 
-if [ -z "$PYTHON" ] && command -v uv >/dev/null 2>&1 &&
+if [ -z "$PYTHON" ] && [ "$INSTALLER" = uv ] &&
    candidate=$(uv python find --managed-python --no-project '>=3.13' 2>/dev/null) &&
    PY_VERSION=$(python_version "$candidate"); then
   PYTHON="$candidate"
 fi
 
-if [ -z "$PYTHON" ]; then
+if [ -n "$PYTHON" ]; then
+  ok "Python $PY_VERSION found ($PYTHON)"
+elif [ "$PIPX_UPGRADE" != yes ]; then
   fail "Python 3.13+ not found. Install from https://www.python.org/downloads/"
 fi
-ok "Python $PY_VERSION found ($PYTHON)"
 
 # --- Step 2: Install txt2tex ---
 
 info "Installing txt2tex..."
 
-if command -v uv >/dev/null 2>&1; then
+if [ "$INSTALLER" = uv ]; then
   ok "uv found"
   uv tool install --python "$PYTHON" --upgrade txt2tex
   ok "txt2tex installed or upgraded via uv"
-elif command -v pipx >/dev/null 2>&1; then
+elif [ "$INSTALLER" = pipx ]; then
   ok "pipx found"
-  PIPX_VENVS=$(pipx environment --value PIPX_LOCAL_VENVS)
-  if python_version "$PIPX_VENVS/txt2tex/bin/python" >/dev/null 2>&1 &&
-     "$PIPX_VENVS/txt2tex/bin/txt2tex" --version >/dev/null 2>&1; then
+  if [ "$PIPX_UPGRADE" = yes ]; then
     pipx upgrade txt2tex
     ok "txt2tex upgraded via pipx"
   elif [ -d "$PIPX_VENVS/txt2tex" ]; then
@@ -81,8 +97,12 @@ if command -v txt2tex >/dev/null 2>&1; then
   ok "txt2tex command available: $(txt2tex --help 2>&1 | head -1)"
 else
   warn "txt2tex installed but not on PATH"
-  USER_BASE=$("$PYTHON" -m site --user-base 2>/dev/null || echo "$HOME/.local")
-  USER_BIN="$USER_BASE/bin"
+  if [ "$INSTALLER" = pipx ]; then
+    USER_BIN=${PIPX_BIN_DIR:-"$HOME/.local/bin"}
+  else
+    USER_BASE=$("$PYTHON" -m site --user-base 2>/dev/null || echo "$HOME/.local")
+    USER_BIN="$USER_BASE/bin"
+  fi
   printf '  You may need to add %s to your PATH:\n' "$USER_BIN"
   printf "    export PATH=\"%s:\$PATH\"\n" "$USER_BIN"
 fi

@@ -355,10 +355,11 @@ your_document.log      # LaTeX compilation log
 
 **Solution:** Activate your Python 3.13+ virtual environment. On Windows,
 follow the [manual installation instructions](../../README.md#manual-install).
-On macOS or Linux, replace `python3.13` with your chosen interpreter:
+On macOS or Linux, replace `python3.13` with your chosen interpreter.
+If `.venv` already exists, use a new directory name in both commands:
 
 ```bash
-python3.13 -m venv .venv  # Only if .venv does not exist
+python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install txt2tex
 txt2tex file.txt
