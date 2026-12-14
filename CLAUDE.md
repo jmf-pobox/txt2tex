@@ -281,7 +281,7 @@ Every code change follows this pipeline. Steps are ordered.
    it is safe to proceed without it.
 
    **Branch protection rules** — merge requires:
-   - All required status checks passed (quality 3.12, quality 3.13).
+   - All required status checks passed (quality 3.13, 3.14 and 3.15).
      Cursor Bugbot is not a required check.
    - All review threads resolved.
 

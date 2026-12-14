@@ -1262,7 +1262,7 @@ txt2tex is feature-complete for typical Z specifications. See [MISSING_FEATURES.
 ### Language
 
 <!-- markdownlint-disable-next-line MD036 -->
-**Python 3.12+**
+**Python 3.13+**
 
 - Good library support
 - Dataclasses for AST nodes

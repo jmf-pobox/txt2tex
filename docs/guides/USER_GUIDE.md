@@ -27,7 +27,8 @@ txt2tex emits standard LaTeX, so you can take any `.tex` file to Overleaf or you
 
 See [README.md](../../README.md) for installation instructions, including:
 
-- Installing via `pip install txt2tex`
+- Installing with `python -m pip install txt2tex` in an activated Python 3.13+
+  virtual environment
 - Setting up LaTeX packages for PDF generation
 - Optional fuzz typechecker binary
 
