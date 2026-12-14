@@ -1,22 +1,24 @@
-"""Failing tests for the bullet-vs-projection disambiguation bug.
+"""Regression tests for distinguishing dot bullets from projections.
 
 When a multi-decl quantifier or comprehension has a bullet separator `. expr`
 and the expression starts with an identifier, the postfix parser greedily
 consumes `last_decl_var.identifier` as a named-field projection, swallowing
 the bullet and leaving no body expression.
 
-Root cause: `_parse_postfix` (parser.py, PERIOD-loop at ~line 3613) checks
+The original `_parse_postfix` checked
 `token_after_id.type in safe_followers` to decide whether `.identifier` is
 projection. `PLUS`, `MINUS`, `STAR`, etc. are in `safe_followers`, so
 `d . c + d` reads as `d.c` (projection) followed by `+ d` in the predicate,
 leaving `.expression = None` on the inner Quantifier.
 
-The fix must distinguish: when `_in_comprehension_body` is True and the
-identifier being "projected onto" has a basic-set type (N, Z, given set),
-projection is type-invalid and the period must be the bullet.
+Numeric selection `e.n` is ISO Z tuple selection. Spivey's *The Z Notation:
+A Reference Manual* (1992) omits this form and provides `first` and `second`
+for pairs, along with binding selection. Fuzz rejects `e.n`, which txt2tex
+supports for readable documents that are rendered without type checking. A
+spaced dot, or a dot after an integer literal in a predicate, still marks
+the bullet.
 
-Tests below are grouped by quantifier form.  Each xfail shows the *actual*
-wrong LaTeX so the eventual fix author can confirm the regression disappears.
+Tests below are grouped by quantifier form.
 
 Pass summary (all green after Option C' fix)
 --------------------------------------------
@@ -59,7 +61,7 @@ import pytest
 from txt2tex.ast_nodes import Document, Quantifier, SetComprehension
 from txt2tex.latex_gen import LaTeXGenerator
 from txt2tex.lexer import Lexer
-from txt2tex.parser import Parser
+from txt2tex.parser import Parser, ParserError
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -370,6 +372,42 @@ def test_forall_single_decl_baseline() -> None:
     assert ast.expression is not None, "single-decl forall should have expression"
     latex = _gen_expr("forall x : N | x > 0 . x + 1")
     assert latex == r"\forall x : \nat | x > 0 @ x + 1", f"unexpected: {latex!r}"
+
+
+def test_numeric_projections_in_quantifier_predicate() -> None:
+    fixture = Path(__file__).with_name("bugs") / "bug114_numeric_projection.txt"
+
+    latex = _gen_expr(fixture.read_text(encoding="utf-8"))
+
+    assert r"\forall p : \nat \cross \nat @ f(p) = p.1 + p.2" in latex
+
+
+def test_numeric_projections_in_nested_comprehension_predicates() -> None:
+    latex = _gen_expr(
+        "(mu a : Artist | forall b : Artist | a /= b | "
+        "# {x : dom plays | (plays(x)).2 = a} > # {x : dom plays | (plays(x)).2 = b})"
+    )
+
+    assert r"\{~ x : \dom plays | plays(x).2 = a ~\}" in latex
+    assert r"\{~ x : \dom plays | plays(x).2 = b ~\}" in latex
+
+
+@pytest.mark.parametrize("separator", [" . ", " .", ". "])
+def test_numeric_bullet_after_tuple_projections(separator: str) -> None:
+    latex = _gen_expr(f"mu p : N cross N | p.1 = p.2{separator}0")
+
+    assert latex == r"(\mu p : \nat \cross \nat | p.1 = p.2 @ 0)"
+
+
+def test_numeric_bullet_after_integer_literal() -> None:
+    latex = _gen_expr("mu x : N | x = 3.2")
+
+    assert latex == r"(\mu x : \nat | x = 3 @ 2)"
+
+
+def test_zero_projection_index_in_quantifier_predicate() -> None:
+    with pytest.raises(ParserError, match="Tuple projection index must be >= 1"):
+        _gen_expr("forall p : N cross N | p.0 = 0")
 
 
 # ---------------------------------------------------------------------------

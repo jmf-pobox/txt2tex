@@ -76,6 +76,7 @@ from txt2tex.codegen.paragraphs import (
 from txt2tex.codegen.paren_policy import (
     _ParenPolicyCodegen,  # pyright: ignore[reportPrivateUsage]
 )
+from txt2tex.codegen.projections import Projections
 from txt2tex.codegen.proofs import (
     _ProofsCodegen,  # pyright: ignore[reportPrivateUsage]
 )
@@ -230,6 +231,8 @@ class LaTeXGenerator(
         self._dollar_sanitise_registry = {}
         self._synth_abbrev_counter = 0
         self._in_hidden_fuzz_block = False
+        self._projections = Projections(())
+        self._projection_display = False
         # Names defined by an RA (relational-algebra) abbreviation, built by
         # iterating document items to a fixpoint. RA names are display-math
         # only, so fuzz imposes no declare-before-use ordering on them — an
@@ -293,6 +296,7 @@ class LaTeXGenerator(
         self._ra_tainted_names = set()
         self._fuzz_declared_names = set()
         self._collect_declared_and_tainted_names(items)
+        self._projections = Projections(items if self.use_fuzz else ())
         # Reset NOFUZZ lint staging so a reused generator (REPL) does not
         # leak blocks from a previous, unrelated document.
         self.nofuzz_lint_items = []
@@ -505,21 +509,7 @@ class LaTeXGenerator(
                     item_lines = self.generate_document_item(item)
                     lines.extend(item_lines)
                 else:
-                    # Multiple consecutive items: consolidate
-                    lines.append(r"\begin{zed}")
-                    for idx, zed_item in enumerate(zed_items):
-                        if idx > 0:
-                            lines.append(r"\also")
-                        # Generate content without wrapping zed environment
-                        content = self._generate_zed_content(zed_item)
-                        self._check_overflow(
-                            content,
-                            zed_item.line,
-                            "zed abbreviation (consolidated)",
-                        )
-                        lines.append(content)
-                    lines.append(r"\end{zed}")
-                    lines.append("")
+                    lines.extend(self._consolidated_zed(zed_items))
 
                 # Skip processed items
                 i = j
@@ -533,6 +523,24 @@ class LaTeXGenerator(
                 i += 1
 
         return lines
+
+    def _consolidated_zed(
+        self, items: list[GivenType | FreeType | Abbreviation]
+    ) -> list[str]:
+        def render() -> list[str]:
+            env = self._projection_env("zed")
+            lines = [rf"\begin{{{env}}}"]
+            for idx, item in enumerate(items):
+                if idx:
+                    lines.append(r"\also")
+                content = self._generate_zed_content(item)
+                self._check_overflow(
+                    content, item.line, "zed abbreviation (consolidated)"
+                )
+                lines.append(content)
+            return [*lines, rf"\end{{{env}}}", ""]
+
+        return self._checked_paragraph(items, "zed", render)
 
     def _generate_zed_content(self, item: GivenType | FreeType | Abbreviation) -> str:
         """Generate the content of a zed item without the environment wrapper."""

@@ -483,7 +483,7 @@ if (
 
 **Fuzz grammar**: `Expression-4 . Var-Name` where `Var-Name ::= Ident`
 
-Fuzz DOES support tuple projection when using **named fields** (identifiers):
+Fuzz accepts **named fields** on schema bindings directly:
 
 ```text
 tuple.fieldname    ✅ Supported - Var-Name is an identifier
@@ -502,42 +502,31 @@ e.genre     ← Works in fuzz
 e.rating    ← Works in fuzz
 ```
 
-### Numeric Positional Projection: NOT Supported ❌
+### Numeric tuple projection
 
-**Problem**: Fuzz grammar requires `Var-Name` which must be an **identifier**, not a number.
+Fuzz expects a name after the dot, so it rejects `p.1` literally. In a
+checked Z paragraph, txt2tex emits two copies: the PDF shows `p.1`,
+and fuzz checks a hidden copy with an equivalent expression. Standalone
+math outside a Z paragraph is for display only.
 
-Fuzz does NOT support numeric positional projection:
+The hidden expression depends on the **shape of the tuple**:
 
-```text
-e.1        ❌ NOT supported - "1" is a Number, not Var-Name
-e.2        ❌ NOT supported - "2" is a Number, not Var-Name
-e.3        ❌ NOT supported - "3" is a Number, not Var-Name
-(r(i)).1   ❌ NOT supported - violates grammar
-```
+- **Pair:** The Z toolkit functions `first` and `second` select the
+  first and second components, respectively.
+- **Flat triple or longer tuple:** txt2tex generates a generic projection
+  lambda. It binds one variable per component and returns the variable
+  at the requested position. Even the first component of a flat triple
+  needs this treatment: `first` expects a pair.
 
-**Standard Z Mathematical Toolkit** provides projection functions only for pairs:
+If txt2tex cannot determine the shape, make the product explicit in the
+declaration. For example, `N cross N cross N` has three components;
+`N cross (N cross N)` is a pair whose second component is a pair.
 
-- `first : X × Y → X` where `first(x,y) = x`
-- `second : X × Y → Y` where `second(x,y) = y`
-
-No standard functions exist for 3-tuples, 4-tuples, or n-tuples.
-
-### txt2tex Behavior
-
-**txt2tex generates** the numeric projection syntax when requested, but:
-
-- Fuzz validation will report syntax errors
-- Solutions using numeric projections must be wrapped in TEXT blocks
-
-**User workarounds**:
-
-1. Use schemas with named fields instead of anonymous tuples
-2. Define custom projection functions for n-tuples
-3. Wrap numeric projections in TEXT blocks (renders as plain text, no type checking)
-
-**Example**: When using `e.1`, `(r(i1)).1`, `(r(i1)).3`, wrap in TEXT blocks to avoid fuzz type errors.
-
-**See also**: [MISSING_FEATURES.md](MISSING_FEATURES.md) for missing features
+Only when fuzz genuinely cannot check a valid box should you explicitly
+mark it [NOFUZZ:](USER_GUIDE.md#nofuzz--marking-content-fuzz-cant-check)
+and give a reason. This skips checking the entire marked box. Reserve
+`--zed` for documents that require the zed packages: it disables fuzz
+checking for the whole document.
 
 ---
 

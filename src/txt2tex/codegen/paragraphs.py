@@ -210,7 +210,8 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
         body = f"{node.name} ::= {branches_str}"
 
         if node.nofuzz_reason is None:
-            lines.append(f"\\begin{{zed}}{body}\\end{{zed}}")
+            env = self._projection_env("zed")
+            lines.append(rf"\begin{{{env}}}{body}\end{{{env}}}")
         else:
             self.nofuzz_lint_items.append(
                 NoFuzzLintItem(
@@ -239,7 +240,8 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
         \\end{syntax}
         """
         lines: list[str] = []
-        lines.append("\\begin{syntax}")
+        env = self._projection_env("syntax")
+        lines.append(rf"\begin{{{env}}}")
 
         for group_idx, group in enumerate(node.groups):
             # Add \also between groups (but not before first group)
@@ -269,7 +271,7 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
                         continuation += " \\\\"
                     lines.append(continuation)
 
-        lines.append("\\end{syntax}")
+        lines.append(rf"\end{{{env}}}")
         lines.append("")
         return lines
 
@@ -448,9 +450,10 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
                 f"{node.name} == ...",
             )
             if node.nofuzz_reason is None:
-                lines.append("\\begin{zed}")
+                env = self._projection_env("zed")
+                lines.append(rf"\begin{{{env}}}")
                 lines.append(abbrev)
-                lines.append("\\end{zed}")
+                lines.append(rf"\end{{{env}}}")
             else:
                 self.nofuzz_lint_items.append(
                     NoFuzzLintItem(
@@ -591,9 +594,10 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
         )
 
         if node.nofuzz_reason is None:
-            lines: list[str] = [f"\\begin{{axdef}}{generics_suffix}"]
+            env = self._projection_env("axdef")
+            lines: list[str] = [rf"\begin{{{env}}}{generics_suffix}"]
             lines.extend(body_lines)
-            lines.append(r"\end{axdef}")
+            lines.append(rf"\end{{{env}}}")
             lines.append("")
             return lines
 
@@ -642,7 +646,8 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
 
         # Generic parameters are always present for gendef
         params_str = ", ".join(node.generic_params)
-        lines.append(f"\\begin{{gendef}}[{params_str}]")
+        env = self._projection_env("gendef")
+        lines.append(rf"\begin{{{env}}}[{params_str}]")
 
         # Local declaration scope for the numeric-`^` classifier (jms
         # ruling, fix/tests-bugs-hygiene).  `node.nofuzz_reason` is always
@@ -743,7 +748,7 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
         finally:
             self._in_z_paragraph = prev_z
 
-        lines.append(r"\end{gendef}")
+        lines.append(rf"\end{{{env}}}")
         lines.append("")
 
         return lines
@@ -760,9 +765,10 @@ class _ParagraphsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
 
         Supports mixed content (multiple construct types in one block).
         """
-        lines: list[str] = [r"\begin{zed}"]
+        env = self._projection_env("zed")
+        lines: list[str] = [rf"\begin{{{env}}}"]
         lines.extend(self._generate_zed_body(node.content))
-        lines.append(r"\end{zed}")
+        lines.append(rf"\end{{{env}}}")
         lines.append("")
         return lines
 

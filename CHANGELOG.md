@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Numeric tuple projections inside predicates** ([#114](https://github.com/jmf-pobox/txt2tex/issues/114)).
+  `p.1` selects a component; a spaced dot can still introduce the body of
+  a quantifier or comprehension. For a known tuple shape, the PDF retains
+  the numeric selection and fuzz checks an equivalent projection function.
+
 ### Changed
 
 - **Python 3.13 or later is required.** Python 3.12 users can continue to

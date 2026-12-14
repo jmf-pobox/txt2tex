@@ -544,6 +544,12 @@ Multi-line blocks (PROOF:, EQUIV:, schema, etc.) are detected automatically — 
 
 When the fuzz binary is installed (see [Installation](#installation)), txt2tex automatically runs type checking before PDF generation. This catches undefined variables, type mismatches, and specification errors.
 
+In a checked paragraph, write `p.1` or `p.2` to select a component of
+a pair. The PDF keeps those expressions. Fuzz checks the same paragraph
+using `first(p)` and `second(p)`. For longer tuples the generator uses a
+projection function matching the number of components. See the
+[pair and triple example](examples/05_sets/tuple_projections.txt).
+
 If fuzz is not installed, you'll see a note but compilation continues normally.
 
 ---

@@ -224,12 +224,15 @@ class _FuzzRoutingCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass
         self._in_z_paragraph = True
         self._in_hidden_fuzz_block = True
         try:
+            self._projections.resolve(expr)
             expr_latex = self.generate_expr(expr)
         finally:
+            self._projections.calls.clear()
             self._in_z_paragraph = prev_z
             self._in_hidden_fuzz_block = prev_hidden
         return [
             r"\setbox0=\vbox{%",
+            *self._projections.definitions,
             r"\begin{zed}",
             f"{name_latex} == {expr_latex}",
             r"\end{zed}%",

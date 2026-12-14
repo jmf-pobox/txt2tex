@@ -18,7 +18,20 @@ from collections.abc import Callable
 from functools import singledispatchmethod
 from typing import TYPE_CHECKING, ClassVar, TypeVar, cast
 
-from txt2tex.ast_nodes import Binding, DocumentItem, Expr, SetComprehension
+from txt2tex.ast_nodes import (
+    Abbreviation,
+    AxDef,
+    Binding,
+    DocumentItem,
+    Expr,
+    FreeType,
+    GenDef,
+    HorizDef,
+    Schema,
+    SetComprehension,
+    SyntaxBlock,
+    Zed,
+)
 
 if TYPE_CHECKING:
     from txt2tex.ast_nodes import (
@@ -27,6 +40,7 @@ if TYPE_CHECKING:
         Quantifier,
         SchemaInclusion,
     )
+    from txt2tex.codegen.projections import Projections
 
 F = TypeVar("F", bound=Callable[..., object])
 
@@ -72,6 +86,8 @@ class CodegenDispatch:
         _dollar_sanitise_registry: dict[str, str]
         _synth_abbrev_counter: int
         _in_hidden_fuzz_block: bool
+        _projections: Projections
+        _projection_display: bool
         _ra_tainted_names: set[str]
         _fuzz_declared_names: set[str]
         _toc_depth: int
@@ -139,8 +155,67 @@ class CodegenDispatch:
             self, name_latex: str, expr: Expr
         ) -> list[str]: ...
 
-    @singledispatchmethod
     def generate_document_item(self, item: DocumentItem) -> list[str]:
+        """Send only checked Z paragraphs through tuple selection resolution."""
+        if isinstance(item, (AxDef, Schema, GenDef, Abbreviation, FreeType)):
+            if item.nofuzz_reason is not None or (
+                isinstance(item, Abbreviation) and self._is_ra_tainted(item.expression)
+            ):
+                return self._render_item(item)
+        elif not isinstance(item, (HorizDef, Zed, SyntaxBlock)):
+            return self._render_item(item)
+        environments: dict[type, str] = {
+            AxDef: "axdef",
+            Schema: "schema",
+            GenDef: "gendef",
+            SyntaxBlock: "syntax",
+        }
+        env = environments.get(type(item), "zed")
+        return self._checked_paragraph(item, env, lambda: self._render_item(item))
+
+    def _checked_paragraph(
+        self, node: object, env: str, render: Callable[[], list[str]]
+    ) -> list[str]:
+        """Render both copies from the AST. Only the visible one reports overflow."""
+        if not self.use_fuzz:
+            return render()
+        warn = self._warn_overflow
+        try:
+            self._projections.resolve(node)
+            if not self._projections.calls:
+                return render()
+            self._warn_overflow = False
+            checked = render()
+            self._warn_overflow = warn
+            self._projection_display = True
+            visible = render()
+        finally:
+            self._warn_overflow = warn
+            self._projection_display = False
+            self._projections.calls.clear()
+        # schemapk already provides an alias that preserves PK underlining.
+        aliases = (
+            []
+            if env == "schema"
+            else [
+                rf"\let\projectionbox\{env}",
+                rf"\let\endprojectionbox\end{env}",
+            ]
+        )
+        return [
+            r"\setbox0=\vbox{%",
+            *self._projections.definitions,
+            *checked,
+            "}",
+            *aliases,
+            *visible,
+        ]
+
+    def _projection_env(self, env: str) -> str:
+        return "projectionbox" if self._projection_display else env
+
+    @singledispatchmethod
+    def _render_item(self, item: DocumentItem) -> list[str]:
         """Generate LaTeX lines for a document item.
 
         Uses singledispatch to select the appropriate generator based on
@@ -222,4 +297,4 @@ class CodegenDispatch:
 # singledispatchmethod object, which mypy sees as Any; assigning it to a
 # _RegisterHelper annotation makes the .register call fully typed.
 expr_register: RegisterHelper = CodegenDispatch.__dict__["generate_expr"]
-item_register: RegisterHelper = CodegenDispatch.__dict__["generate_document_item"]
+item_register: RegisterHelper = CodegenDispatch.__dict__["_render_item"]

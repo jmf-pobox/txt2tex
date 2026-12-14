@@ -1318,6 +1318,9 @@ class _ExpressionsCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass
         """
         base_latex = self.generate_expr(node.base)
 
+        if not self._projection_display and id(node) in self._projections.calls:
+            return f"{self._projections.calls[id(node)]}({base_latex})"
+
         # Add parentheses if base is a binary operator
         if isinstance(node.base, BinaryOp):
             base_latex = f"({base_latex})"

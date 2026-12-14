@@ -380,7 +380,12 @@ class _SchemasCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
             lines.extend(pk_body if pk_vars else plain_body)
             lines.extend(where_lines)
             lines.append(r"\end{schemanofuzz}")
-        elif pk_vars:
+        elif self._projection_display:
+            lines.append(begin_schemapk)
+            lines.extend(pk_body if pk_vars else plain_body)
+            lines.extend(where_lines)
+            lines.append(r"\end{schemapk}")
+        elif pk_vars and not self._projections.calls:
             # Dual-emit: fuzz-checked copy inside \vbox (invisible), then
             # rendered schemapk copy with \underline on PK fields.
             # Must use \setbox0=\vbox, not \savebox — fuzz.sty's schema
@@ -528,8 +533,9 @@ class _SchemasCodegen(CodegenDispatch):  # pyright: ignore[reportUnusedClass]
                 node.body, node.body.line, f"{lhs} \\defs {rhs}", "zed"
             )
 
-        lines.append("\\begin{zed}")
+        env = self._projection_env("zed")
+        lines.append(rf"\begin{{{env}}}")
         lines.append(f"{lhs} \\defs {rhs}")
-        lines.append("\\end{zed}")
+        lines.append(rf"\end{{{env}}}")
         lines.append("")
         return lines

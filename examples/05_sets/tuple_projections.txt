@@ -1,0 +1,30 @@
+=== Selecting tuple components ===
+
+** Adding the components of a pair **
+
+axdef
+  total : N cross N -> N
+where
+  forall p : N cross N | total(p) = p.1 + p.2
+end
+
+** Finding the artist for a play **
+
+given Event, Song, Artist
+
+axdef
+  plays : Event -> (Song cross Artist cross N)
+  performer : Event -> Artist
+where
+  forall e : Event | performer(e) = (plays(e)).2
+end
+
+** Using both definitions **
+
+axdef
+  example : N
+  hits : Artist -> P Event
+where
+  example = total(2, 3)
+  forall a : Artist | hits(a) = { e : Event | performer(e) = a }
+end

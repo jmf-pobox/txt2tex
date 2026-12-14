@@ -2287,11 +2287,17 @@ class _ExpressionsParser(ParserBase):  # pyright: ignore[reportUnusedClass]
                             # Ambiguous context - don't parse as projection
                             break
 
-                    # In a comprehension/quantifier body, `.NUMBER` is not a valid
-                    # tuple-projection: the base (last declared variable) has a
-                    # basic type (N, Z, etc.), so §3.16 projection is ill-typed.
-                    # The period must be the bullet separator.
-                    if self._in_comprehension_body:
+                    # ISO Z tuple selection (e.n) is absent from Spivey (1992),
+                    # which provides first/second and binding selection. Fuzz
+                    # rejects e.n. The renderer keeps it for readability in
+                    # documents without type checking. In quantifier and
+                    # comprehension predicates, a spaced dot or a dot after
+                    # an integer literal still goes to the bullet parser.
+                    if self._in_comprehension_body and (
+                        isinstance(base, Number)
+                        or self._current().column > self.last_token_end_column
+                        or self._dot_is_spaced(next_token)
+                    ):
                         break
 
                     # Safe to parse as numeric projection
