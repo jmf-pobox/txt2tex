@@ -61,7 +61,10 @@ if command -v uv >/dev/null 2>&1; then
 elif command -v pipx >/dev/null 2>&1; then
   ok "pipx found"
   PIPX_VENVS=$(pipx environment --value PIPX_LOCAL_VENVS)
-  if [ -d "$PIPX_VENVS/txt2tex" ]; then
+  if python_version "$PIPX_VENVS/txt2tex/bin/python" >/dev/null 2>&1; then
+    pipx upgrade txt2tex
+    ok "txt2tex upgraded via pipx"
+  elif [ -d "$PIPX_VENVS/txt2tex" ]; then
     pipx reinstall --python "$PYTHON" txt2tex
     ok "txt2tex reinstalled via pipx"
   else

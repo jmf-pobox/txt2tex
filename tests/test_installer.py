@@ -72,12 +72,18 @@ def test_uv_selects_python_313_over_default_312(home: Path, location: str) -> No
     assert (home / "calls").read_text().splitlines() == expected
 
 
-@pytest.mark.parametrize("action", ["install", "reinstall"])
+@pytest.mark.parametrize("action", ["install", "reinstall", "upgrade"])
 def test_pipx_uses_reported_venvs_directory(home: Path, action: str) -> None:
     python = home / "bin/python3.13"
     _python(python, 13)
+    venv = home / "custom venvs/txt2tex"
+    expected = f"{action} --python {python} txt2tex"
     if action == "reinstall":
-        (home / "custom venvs/txt2tex").mkdir(parents=True)
+        venv.mkdir(parents=True)
+    elif action == "upgrade":
+        (venv / "bin").mkdir(parents=True)
+        _python(venv / "bin/python", 13)
+        expected = "upgrade txt2tex"
     _command(
         home / "bin/pipx",
         'echo "$*" >> "$HOME/calls"\n'
@@ -87,5 +93,5 @@ def test_pipx_uses_reported_venvs_directory(home: Path, action: str) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert (home / "calls").read_text().splitlines() == [
         "environment --value PIPX_LOCAL_VENVS",
-        f"{action} --python {python} txt2tex",
+        expected,
     ]
