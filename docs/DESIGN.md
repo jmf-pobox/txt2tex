@@ -3630,9 +3630,11 @@ commentary so a reader can grep a document for the constant phrase
 
 **Enforced by a reject-if-clean lint.** NOFUZZ is a waiver for content
 fuzz genuinely cannot parse, not a way to silence a real type error. Each
-NOFUZZ box's body is independently probed by wrapping the same body lines
-in the corresponding *checked* environment and asking fuzz whether it
-type-checks on its own; if it does, the build fails —
+NOFUZZ box is probed independently in the corresponding *checked*
+environment. For numeric projections with known tuple shapes, the probe
+includes the same projection functions as an ordinary checked box. A
+probe must neither declare names for later paragraphs nor consume their
+helper definitions. If the box type-checks on its own, the build fails —
 
 ```text
 Error: NOFUZZ block at line N type-checks cleanly under fuzz — use a

@@ -15,6 +15,7 @@ the mixin classes so every registered handler is reachable through the MRO.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from functools import singledispatchmethod
 from typing import TYPE_CHECKING, ClassVar, TypeVar, cast
 
@@ -40,6 +41,7 @@ if TYPE_CHECKING:
         Quantifier,
         SchemaInclusion,
     )
+    from txt2tex.codegen.paragraphs import NoFuzzLintItem
     from txt2tex.codegen.projections import Projections
 
 F = TypeVar("F", bound=Callable[..., object])
@@ -88,6 +90,7 @@ class CodegenDispatch:
         _in_hidden_fuzz_block: bool
         _projections: Projections
         _projection_display: bool
+        nofuzz_lint_items: list[NoFuzzLintItem]
         _ra_tainted_names: set[str]
         _fuzz_declared_names: set[str]
         _toc_depth: int
@@ -158,9 +161,9 @@ class CodegenDispatch:
     def generate_document_item(self, item: DocumentItem) -> list[str]:
         """Send only checked Z paragraphs through tuple selection resolution."""
         if isinstance(item, (AxDef, Schema, GenDef, Abbreviation, FreeType)):
-            if item.nofuzz_reason is not None or (
-                isinstance(item, Abbreviation) and self._is_ra_tainted(item.expression)
-            ):
+            if item.nofuzz_reason is not None:
+                return self._render_waiver(item)
+            if isinstance(item, Abbreviation) and self._is_ra_tainted(item.expression):
                 return self._render_item(item)
         elif not isinstance(item, (HorizDef, Zed, SyntaxBlock)):
             return self._render_item(item)
@@ -172,6 +175,25 @@ class CodegenDispatch:
         }
         env = environments.get(type(item), "zed")
         return self._checked_paragraph(item, env, lambda: self._render_item(item))
+
+    def _render_waiver(self, item: DocumentItem) -> list[str]:
+        """Keep the visible waiver, but lint the equivalent projected body."""
+        visible = self._render_item(item)
+        projections = self._projections.waiver_probe(item)
+        if projections.calls:
+            # Retain the modifier during the second render: only fuzz should
+            # judge unrelated waived constructs such as numeric powers.
+            document, warn = self._projections, self._warn_overflow
+            try:
+                self._projections = projections
+                self._warn_overflow = False
+                self._render_item(item)
+                lint = self.nofuzz_lint_items.pop()
+            finally:
+                self._projections, self._warn_overflow = document, warn
+            snippet = "\n".join([*projections.definitions, lint.probe_snippet])
+            self.nofuzz_lint_items[-1] = replace(lint, probe_snippet=snippet)
+        return visible
 
     def _checked_paragraph(
         self, node: object, env: str, render: Callable[[], list[str]]

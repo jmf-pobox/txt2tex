@@ -99,8 +99,17 @@ class Projections:
         self._names = set(_names(items))
         self._globals: _Scope = {}
         self._helpers: dict[tuple[int, int], str] = {}
+        self._waiver = False
         self.definitions: list[str] = []
         self.calls: dict[int, str] = {}
+
+    def waiver_probe(self, node: object) -> Projections:
+        """Use prior declarations, but give each isolated probe its own helpers."""
+        probe = Projections(node)
+        probe._globals = self._globals.copy()
+        probe._waiver = True
+        probe.resolve(node)
+        return probe
 
     def resolve(self, node: object) -> None:
         """Collect calls by node identity, keeping source order across boxes."""
@@ -140,6 +149,10 @@ class Projections:
         arity = len(base.parts)
         prefix = f"line {node.line}: tuple projection .{index}"
         if not arity:
+            # Leave untranslatable selections for fuzz, but keep checking the
+            # rest of the waiver for known out-of-range positions.
+            if self._waiver:
+                return _UNKNOWN
             raise NumericProjectionError(
                 f"{prefix}: cannot infer tuple arity. Declare the base with an "
                 "explicit product such as 'p : A cross B', or use a named "

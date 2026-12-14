@@ -48,9 +48,9 @@ class NoFuzzLintItem:
 
     ``probe_snippet`` is a complete, self-contained checked-box LaTeX
     fragment -- e.g. ``\\begin{axdef}...\\end{axdef}`` or
-    ``\\begin{zed}...\\end{zed}`` -- built from the *same* body lines the
-    real NOFUZZ box renders, but wrapped in the plain (fuzz-checked)
-    environment instead of its ``*nofuzz`` twin.  The CLI drops this
+    ``\\begin{zed}...\\end{zed}`` -- wrapped in the plain (fuzz-checked)
+    environment instead of its ``*nofuzz`` twin. ``_render_waiver`` includes
+    known projection calls and any helpers they need. The CLI drops this
     verbatim into a minimal document and asks fuzz whether it type-checks
     on its own.
     """

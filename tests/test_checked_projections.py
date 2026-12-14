@@ -174,6 +174,58 @@ def test_unchecked_forms() -> None:
     assert "n == p.name" in render("n == p.name")
 
 
+@pytest.mark.skipif(not shutil.which("fuzz"), reason="requires fuzz")
+@pytest.mark.parametrize(
+    ("box", "status"),
+    [
+        (PAIR, 1),
+        ("axdef\n p : N cross N cross N\nwhere\n p.2 = 5\nend", 1),
+        ("schema S\n pk p : N cross N\nwhere\n p.1 = 0\nend", 1),
+        ("n == (1,2,3).2", 1),
+        ("axdef\n p : N cross N\n n : N\nwhere\n p.2 = n^2\nend", 0),
+        ("n == p.2", 0),
+    ],
+)
+def test_cli_projection_waiver(
+    box: str,
+    status: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = tmp_path / "waived.txt"
+    source.write_text(f"NOFUZZ: test waiver\n{box}")
+    monkeypatch.setattr(sys, "argv", ["txt2tex", str(source), "--tex-only"])
+    assert main() == status
+    if status:
+        assert "use a plain box instead" in capsys.readouterr().err
+
+
+def test_waiver_does_not_hide_known_bounds_error() -> None:
+    with pytest.raises(NumericProjectionError, match="outside arity 2"):
+        render("NOFUZZ: unknown arity\nn == x.1 + (1,2).3")
+
+
+def test_waiver_probe_has_private_helpers_and_declarations() -> None:
+    source = (
+        "Triple == N cross N cross N\n"
+        "NOFUZZ: test waiver\naxdef\n p : Triple\nwhere\n p.2 = 1\nend\n"
+        "n == (1,2,3).2\n"
+        "NOFUZZ: second waiver\nm == (4,5,6).2\n"
+    )
+    gen = LaTeXGenerator(use_fuzz=True)
+    tex = gen.generate_document(Parser(Lexer(source).tokenize()).parse())
+    first, second = gen.nofuzz_lint_items
+    assert "pickThreeTwo(p) = 1" in first.probe_snippet
+    assert "pickThreeTwo((4, 5, 6))" in second.probe_snippet
+    for snippet in (first.probe_snippet, second.probe_snippet, tex):
+        assert snippet.count(r"\lambda a:A; b:B; c:C @ b") == 1
+    assert "p.2 = 1" in tex
+    assert "pickThreeTwo(p)" not in tex
+    with pytest.raises(NumericProjectionError, match="cannot infer tuple arity"):
+        render(source + "other == p.2")
+
+
 def test_repl_resets_scope(capsys: pytest.CaptureFixture[str]) -> None:
     gen = LaTeXGenerator(use_fuzz=True)
     assert process_input("p == (1,2)\nn == p.1", gen, latex_only=True)
