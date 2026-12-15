@@ -219,6 +219,15 @@ _SIGMA_PREDICATE_CLOSERS = {
     TokenType.LIMG: TokenType.RIMG,
     TokenType.LBIND: TokenType.RBIND,
 }
+_SIGMA_COMPARISON_LEFT = frozenset(_SIGMA_PREDICATE_CLOSERS.values()) | {
+    TokenType.IDENTIFIER,
+    TokenType.NUMBER,
+    TokenType.STRING,
+    TokenType.RBAG,
+    TokenType.TILDE,
+    TokenType.PLUS,
+    TokenType.STAR,
+}
 
 
 class LexerError(Exception):
@@ -313,6 +322,17 @@ class Lexer:
             if token is None:
                 continue
             if predicate_closers:
+                # Decide at the opener. A later '>' may belong to a second
+                # comparison, as in sigma[x<1 land y>2](R).
+                if (
+                    token.type == TokenType.LANGLE
+                    and token.value == "<"
+                    and tokens[-1].type in _SIGMA_COMPARISON_LEFT
+                    and not self.text[self.pos - 2].isspace()
+                ):
+                    token = Token(
+                        TokenType.LESS_THAN, token.value, token.line, token.column
+                    )
                 closer = _SIGMA_PREDICATE_CLOSERS.get(token.type)
                 if closer is not None:
                     predicate_closers.append(closer)

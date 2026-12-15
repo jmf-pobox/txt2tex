@@ -111,9 +111,13 @@ for complex relation arguments.
 
 ---
 
-## 7. Put spaces around a less-than comparison inside `sigma[...]`
+## 7. Separate ASCII sequence arguments in selections
 
-Inside `sigma[...]`, write `sigma[x < 10](R)` because `<` in
-`sigma[x<10](R)` can start an ASCII sequence literal. A greater-than comparison
-such as `sigma[x>1](R)` works without spaces. The `<=` and `>=` operators work
-with or without spaces. See [#121](https://github.com/jmf-pobox/txt2tex/issues/121).
+Inside `sigma[...]`, an ASCII `<` immediately after an operand means less
+than. For example, `sigma[x<1 land y>2](R)` and
+`sigma[x < 1 land y > 2](R)` give the same two comparisons.
+
+To pass a sequence to a function, write `f <1>`, `f(<1>)`, or `f⟨1⟩`.
+The second `<` in `sigma[x<<1>](R)` starts a sequence, so this compares
+`x` with `<1>`. Free-type constructors such as `leaf<N>` are unchanged.
+See [#121](https://github.com/jmf-pobox/txt2tex/issues/121).

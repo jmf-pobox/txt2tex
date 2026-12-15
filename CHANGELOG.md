@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `sigma[x<1 land y>2](R)` now reads both comparisons correctly.
+  Pass ASCII sequence arguments as `f <1>` or `f(<1>)` in a selection. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121))
+
 ## [2.3.0] - 2026-12-14
 
 ### Changed
