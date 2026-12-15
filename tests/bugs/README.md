@@ -1,7 +1,7 @@
 # Bug Fixtures
 
 Minimal `.txt` inputs for defects that were fixed, for behaviour with a documented
-workaround, and for edge cases worth keeping. There are 34 fixtures.
+workaround, and for edge cases worth keeping. There are 35 fixtures.
 
 Open bugs are tracked in [GitHub Issues](https://github.com/jmf-pobox/txt2tex/issues).
 A fixture is added when a bug is filed or fixed.
@@ -12,7 +12,7 @@ A fixture is added when a bug is filed or fixed.
 |----------|-------|---------|
 | Limitation | 3 | Expected behavior with a documented workaround |
 | Error-expected | 1 | Exits non-zero by design |
-| Regression | 23 | Fixed defects; each fixture must keep generating |
+| Regression | 24 | Fixed defects; each fixture must keep generating |
 | Feature | 7 | Edge cases of working features |
 
 ### Limitations

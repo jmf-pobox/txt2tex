@@ -1505,7 +1505,7 @@ routeId? : RouteId
 means `(f x) y`, not `f(x, y)`. Parentheses are optional for a single
 argument: `f x` and `f(x)` denote the same application.
 
-**Rule for `sigma[...]` (pending implementation in [PR #135](https://github.com/jmf-pobox/txt2tex/pull/135)).**
+**Rule for `sigma[...]` ([PR #135](https://github.com/jmf-pobox/txt2tex/pull/135)).**
 After a complete operand, an adjacent ASCII `<` starts a comparison.
 Where an operand is expected, `<` can open a sequence. To pass an ASCII
 sequence as an argument, use a space (`f <1>`) or parentheses (`f(<1>)`).
