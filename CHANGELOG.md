@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-15
+
 ### Fixed
 
-- `sigma[x<1 land y>2](R)` now reads both comparisons correctly.
-  Pass ASCII sequence arguments as `f <1>` or `f(<1>)` in a selection. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121))
+- Inside `sigma[...]`, `price<10` now works without spaces, and
+  `sigma[x<1 land y>2](R)` reads both comparisons correctly.
+  To pass a sequence inside a selection, replace `f<1>` with `f <1>`,
+  `f(<1>)` or `f⟨1⟩`. ([#121](https://github.com/jmf-pobox/txt2tex/issues/121),
+  [contributed by @maoji-y](https://github.com/jmf-pobox/txt2tex/pull/135))
 
 ## [2.3.0] - 2026-12-14
 
